@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "baseUrl": "src",
+    "jsx": "react-jsx",
+    "paths": {
+      "api/*": ["api/*"],
+      "components/*": ["components/*"],
+      "config/*": ["config/*"],
+      "hooks/*": ["hooks/*"],
+      "layouts/*": ["layouts/*"],
+      "modules/*": ["modules/*"],
+      "router": ["router/index.jsx"],
+      "store/*": ["store/*"],
+      "utils/*": ["utils/*"],
+      "scss/*": ["scss/*"]
+    }
+  },
+  "include": ["src"]
+}
