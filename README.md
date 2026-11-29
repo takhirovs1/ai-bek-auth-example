@@ -1,50 +1,27 @@
-# AI-Bek — Kirish 2.0 (mockup)
+# AI-Bek Redesign (mockup)
 
-Ota-ona va o'quvchi uchun butun ro'yxatdan o'tish oqimi **bitta ovozli chat** ko'rinishida — mijozga ko'rsatish uchun bosiladigan prototip.
-Desktopda chapda tavsif va boshqaruv (ssenariy, iPhone/Android, brend, ovoz), o'ngda telefon mockup ichida ilova; telefonda `/app` to'liq ekranda ochiladi.
-Stek va tuzilma `u_mind/docs/umind-ai-example` (U-Mind AI prototipi) bilan bir xil. Rasm, ikonka, shrift va ranglar AI-Bek mobil ilovasidan olingan (`public/aibek/`).
+Bolalar uchun darslik-birinchi ilova (React 19 + Vite + Chakra v3 + MobX). Rang va ikonkalar AI-Bek mobil ilovasidan (`ThemeColors`, `assets/icons`).
+
+- Splash → ism va sinf → darrov mehmon rejimi. Rol, til, maktab so'ralmaydi.
+- Faqat bitta native ruxsat oynasi (bildirishnoma); mikrofon — AI'da birinchi bosilganda.
+- Darslik → darsliklar ro'yxati → ichida qadamlar: dars (tushuntirish) → test → natija.
+- Mehmon: har darslikdan 1 ta bepul dars (jami 3) va AI-Bek'ga 3 ta savol, keyin kirish.
+- Kirish Telegram kabi: telefon → SMS kod. Progress saqlanadi.
+- iOS 26 Liquid Glass tab bar: Darslik · Vazifalar · Reyting · Profil + alohida AI-Bek tugmasi (to'liq ekran). Reyting ochilganda maktab so'raladi.
 
 | Qayerda | Nima |
 |---|---|
-| `src/modules/Showcase` | Taqdimot sahifasi (`/`) |
-| `src/modules/Onboard` | Welcome → ovozli chat → bosh sahifa (`/app`) |
-| `src/modules/Onboard/data/flows.js` | Ota-ona va bola ssenariylari |
-| `src/modules/Onboard/data/perms.js` | Ruxsatlar katalogi (iOS / Android, Samsung / Xiaomi) va tizim oynalari simulyatsiyasi |
-| `src/store/onboard.store.js` | Chat "dvigateli": xabarlar, savollar, overlay, ovoz |
-| `src/utils/tts.js` | Brauzer ovozi (speechSynthesis) |
+| `src/modules/App` | Ilova: tablar, ekranlar, dars sessiyasi, kirish, sheet'lar |
+| `src/modules/App/data/course.js` | Darsliklar, qadamlar, savollar, reyting, AI javoblari |
+| `src/components/*` | Yagona komponentlar: Screen (qotib turuvchi nav bar), Button, List, Sheet, Icon, Progress, SystemDialog |
+| `src/store/learn.store.js` | Mehmon chegaralari, XP / tanga / streak, navigatsiya |
+| `src/store/device.store.js` | Platforma va native ruxsat oynasi |
+| `src/components/ui/provider.jsx` | `ab.*` tokenlari — AI-Bek ThemeColors (light / dark) |
 
-`/app` parametrlari: `device=ios|android`, `brand=samsung|xiaomi|other`, `role=parent|child`, `user=new|existing`, `voice=on|off`.
-
-## Ishga tushirish
+`/` — taqdimot (telefon mockup), `/app` — ilova. `/app?device=android` — Android ko'rinishi.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # dist/ — Netlify uchun
+npm run build
 ```
-
-Demo kirish: istalgan `+998` raqam, SMS kod avtomatik to'ladi. Mikrofon tugmasi ovozli javobni simulyatsiya qiladi.
-
-`.env.example` ni `.env` ga nusxalang (ixtiyoriy). Env faqat `src/config/runtime-config.js` orqali o'qiladi.
-
-## Netlify
-
-`netlify.toml` tayyor: build `npm run build`, publish `dist`, SPA redirect.
-
-```bash
-npx netlify deploy --prod --dir=dist
-```
-
-## Arxitektura
-
-`ARCHITECTURE.md` qoidalari bo'yicha: Vite + React 19, Chakra UI v3, MobX (persist), React Query, React Router 7, path alias'lar.
-
-| Nima | Qayerda |
-|---|---|
-| Provayderlar (React Query, Chakra, Router) | `src/main.jsx` |
-| Chakra tizimi (tokenlar, light/dark) | `src/components/ui/provider.jsx` |
-| Marshrutlar (auth guard) | `src/router/index.jsx` |
-| MobX store'lar | `src/store/*.store.js` |
-| API servislar + React Query hook'lari | `src/api/services/*.service.js`, `src/api/queryClient.js` |
-| Ekranlar | `src/modules/*` |
-| Qobiqlar | `src/layouts/*` |

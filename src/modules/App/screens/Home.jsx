@@ -1,0 +1,108 @@
+import { Box, HStack, Text, VStack } from "@chakra-ui/react";
+import { observer } from "mobx-react-lite";
+import Icon, { Img } from "components/Icon";
+import { Section } from "components/List";
+import { Badge, Bar, Ring } from "components/Progress";
+import Screen from "components/Screen";
+import learn from "store/learn.store";
+import { BOOKS, stepsOf } from "../data/course";
+import { BookArt, GuestBanner, Stats } from "../components/Common";
+
+const nextStep = (book) => stepsOf(book).find((s) => !learn.isDone(s.id));
+const progressOf = (book) => {
+  const steps = stepsOf(book);
+  return steps.filter((s) => learn.isDone(s.id)).length / steps.length;
+};
+
+// "Davom etish" kartasi — brend gradienti, katta play tugmasi (barmoq zonasiga yaqin).
+const ContinueCard = observer(({ book, step }) => (
+  <Box as="button" onClick={() => learn.openBook(book.id)} w="full" textAlign="left" mt="2" p="5" rounded="26px" position="relative" overflow="hidden" color="white"
+    bg="ab.primary" bgImage="linear-gradient(135deg, #6F8DFF 0%, #4065F4 55%, #2F51DB 100%)" boxShadow="0 14px 30px rgba(64,101,244,0.35)"
+    cursor="pointer" _active={{ transform: "scale(0.985)" }} transition="transform 120ms">
+    <Img src="child_hello.webp" size={128} position="absolute" right="-6px" bottom="-10px" />
+    <Text fontSize="13px" fontWeight="600" opacity={0.85}>Davom etamiz</Text>
+    <Text mt="1" fontSize="22px" fontWeight="700" letterSpacing="-0.3px" maxW="62%">{book.title}</Text>
+    <Text fontSize="15px" opacity={0.9} maxW="62%">{step.title}</Text>
+    <HStack mt="4" gap="3" maxW="62%">
+      <Bar flex="1" value={progressOf(book)} color="white" track="rgba(255,255,255,0.3)" />
+      <Text fontSize="13px" fontWeight="700">{Math.round(progressOf(book) * 100)}%</Text>
+    </HStack>
+    <HStack mt="4" className="liquid" w="fit-content" h="44px" pl="1.5" pr="4" gap="2" rounded="full" color="ab.primary">
+      <Box w="34px" h="34px" rounded="full" bg="white" display="grid" placeItems="center"><Icon name="video-play" size={18} /></Box>
+      <Text fontWeight="700" fontSize="15px" color="white">Boshlash</Text>
+    </HStack>
+  </Box>
+));
+
+const BookRow = observer(({ book }) => {
+  const steps = stepsOf(book);
+  const p = progressOf(book);
+  const next = nextStep(book);
+  const free = learn.isGuest && steps.some((s) => s.free && !learn.isDone(s.id));
+  return (
+    <HStack as="button" onClick={() => learn.openBook(book.id)} w="full" p="3.5" gap="3.5" rounded="22px" bg="ab.surface" textAlign="left" cursor="pointer"
+      boxShadow="0 1px 2px rgba(16,24,40,0.05)" _active={{ transform: "scale(0.98)" }} transition="transform 120ms">
+      <BookArt book={book} size={60} />
+      <Box flex="1" minW="0">
+        <HStack gap="2">
+          <Text fontSize="17px" fontWeight="700">{book.title}</Text>
+          {free && <Badge tone="success">Bepul dars</Badge>}
+        </HStack>
+        <Text fontSize="14px" color="ab.text2" truncate>{next ? next.title : "Hammasi o'tildi 🎉"}</Text>
+        <Text fontSize="12.5px" color="ab.text3">{steps.length} ta qadam</Text>
+      </Box>
+      <Ring value={p} size={52} color={book.color}>
+        <Text fontSize="12.5px" fontWeight="700">{Math.round(p * 100)}%</Text>
+      </Ring>
+    </HStack>
+  );
+});
+
+// Bosh sahifa: salomlashish, davom etish, kunlik ko'rsatkichlar, darsliklar ro'yxati.
+const Home = observer(() => {
+  const resume = BOOKS.map((b) => ({ b, s: nextStep(b) })).find(({ b, s }) => s && (!learn.isGuest || s.free));
+  return (
+    <Screen title="Darslik" large={false} right={<Stats />}
+      header={(
+        <HStack px="4" pt="1" gap="3">
+          <Img src="child_boy_avatar.png" size={48} rounded="full" bg="ab.avatarBoy" />
+          <Box>
+            <Text fontSize="24px" fontWeight="700" letterSpacing="-0.4px" lineHeight="1.15">Salom, {learn.name || "do'stim"}! 👋</Text>
+            <Text fontSize="15px" color="ab.text2">{learn.grade}-sinf · bugun nimani o'rganamiz?</Text>
+          </Box>
+        </HStack>
+      )}>
+      <Box px="4">
+        {resume && <ContinueCard book={resume.b} step={resume.s} />}
+      </Box>
+
+      <HStack px="4" mt="3" gap="2.5">
+        <VStack flex="1.2" align="flex-start" gap="0" p="4" rounded="22px" color="white" bg="ab.warning" bgImage="linear-gradient(150deg, #FDB022 0%, #F79009 100%)">
+          <Text fontSize="13px" fontWeight="600" opacity={0.9}>Streak</Text>
+          <HStack gap="1.5" mt="1"><Text fontSize="28px" lineHeight="1">🔥</Text><Text fontSize="28px" fontWeight="800">{learn.streak}</Text></HStack>
+          <Text fontSize="12.5px" opacity={0.9}>kun ketma-ket</Text>
+        </VStack>
+        <VStack flex="1" align="flex-start" gap="0" p="4" rounded="22px" bg="ab.surface">
+          <Img src="bolt_big.png" size={26} />
+          <Text mt="1" fontSize="22px" fontWeight="800">{learn.xp}</Text>
+          <Text fontSize="12.5px" color="ab.text2">XP</Text>
+        </VStack>
+        <VStack flex="1" align="flex-start" gap="0" p="4" rounded="22px" bg="ab.surface">
+          <Img src="coin.png" size={26} />
+          <Text mt="1" fontSize="22px" fontWeight="800">{learn.coins}</Text>
+          <Text fontSize="12.5px" color="ab.text2">Tanga</Text>
+        </VStack>
+      </HStack>
+
+      <GuestBanner mt="3" />
+
+      <Section title="Darsliklarim" action={<Text fontSize="15px" color="ab.text2">{learn.grade}-sinf</Text>}>
+        <VStack align="stretch" gap="2.5">
+          {BOOKS.map((b) => <BookRow key={b.id} book={b} />)}
+        </VStack>
+      </Section>
+    </Screen>
+  );
+});
+
+export default Home;

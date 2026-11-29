@@ -1,7 +1,7 @@
 import { Box, HStack, Text } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
 import { useEffect, useState } from "react";
-import onboard from "store/onboard.store";
+import device from "store/device.store";
 import { isEmbedded } from "utils";
 
 const Signal = () => (
@@ -23,12 +23,6 @@ const Battery = () => (
   </svg>
 );
 
-const useLight = () => {
-  const ov = onboard.overlay;
-  if (ov?.type === "scanner") return true;
-  if (ov?.type === "sim") return false;
-  return onboard.stage !== "chat";
-};
 
 // Telefon status bar (iOS yoki Android ko'rinishi) — faqat mockup (iframe) ichida.
 export const StatusBar = observer(() => {
@@ -37,13 +31,12 @@ export const StatusBar = observer(() => {
     const t = setInterval(() => setTime(new Date()), 15_000);
     return () => clearInterval(t);
   }, []);
-  const light = useLight();
   if (!isEmbedded()) return null;
   const hhmm = time.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit", hour12: false });
-  const android = onboard.isAndroid;
+  const android = device.isAndroid;
   return (
     <HStack position="absolute" top="0" left="0" right="0" h={android ? "36px" : "50px"} px={android ? "22px" : "30px"} pt={android ? "8px" : "14px"}
-      justify="space-between" zIndex={500} pointerEvents="none" color={light ? "white" : "app.text"} transition="color 200ms">
+      justify="space-between" zIndex={500} pointerEvents="none" color="ab.text" transition="color 200ms">
       <Text fontWeight={android ? "500" : "700"} fontSize={android ? "13.5px" : "15px"} w={android ? "auto" : "54px"} textAlign="center">{hhmm}</Text>
       <HStack gap="5px">
         {android ? <><Wifi /><Signal /><Battery /></> : <><Signal /><Wifi /><Battery /></>}
@@ -53,10 +46,9 @@ export const StatusBar = observer(() => {
 });
 
 export const HomeIndicator = observer(() => {
-  const light = useLight();
   if (!isEmbedded()) return null;
   return (
-    <Box position="absolute" bottom="7px" left="50%" transform="translateX(-50%)" w={onboard.isAndroid ? "108px" : "134px"} h={onboard.isAndroid ? "4px" : "5px"}
-      rounded="full" bg={light ? "whiteAlpha.800" : "app.text"} opacity={0.85} zIndex={500} pointerEvents="none" />
+    <Box position="absolute" bottom="7px" left="50%" transform="translateX(-50%)" w={device.isAndroid ? "108px" : "134px"} h={device.isAndroid ? "4px" : "5px"}
+      rounded="full" bg="ab.text" opacity={0.85} zIndex={500} pointerEvents="none" />
   );
 });

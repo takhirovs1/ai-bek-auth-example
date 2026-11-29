@@ -1,14 +1,14 @@
-import { Text, VStack } from "@chakra-ui/react";
+import { Box, Text, VStack } from "@chakra-ui/react";
 import { useNavigate } from "react-router";
-import PrimaryButton from "components/Buttons/PrimaryButton";
+import Button from "components/Button";
 
 export default function NotFound() {
   const navigate = useNavigate();
   return (
-    <VStack h="full" justify="center" gap="3" px="8" textAlign="center">
+    <VStack h="100dvh" justify="center" gap="3" px="8" textAlign="center" bg="ab.bg" color="ab.text">
       <Text fontSize="48px">🧭</Text>
-      <Text fontWeight="800" fontSize="20px">Sahifa topilmadi</Text>
-      <PrimaryButton w="auto" onClick={() => navigate("/app")}>Bosh sahifaga qaytish</PrimaryButton>
+      <Text fontWeight="700" fontSize="20px">Sahifa topilmadi</Text>
+      <Box w="240px"><Button onClick={() => navigate("/app")}>Ilovaga qaytish</Button></Box>
     </VStack>
   );
 }

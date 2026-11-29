@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import ErrorBoundary from "components/ErrorBoundary";
 import { HomeIndicator, StatusBar } from "components/PhoneChrome";
 import appStore from "store/app.store";
-import onboard from "store/onboard.store";
+import device from "store/device.store";
 
 const MotionBox = motion.create(Box);
 
@@ -44,11 +44,11 @@ const Toast = observer(() => (
 const AppLayout = observer(({ children }) => {
   useEffect(() => {
     document.documentElement.classList.add("app-mode");
-    document.documentElement.classList.toggle("android", onboard.isAndroid);
+    document.documentElement.classList.toggle("android", device.isAndroid);
     return () => document.documentElement.classList.remove("app-mode");
   }, []);
   return (
-    <Box id="app-root" position="relative" h="100dvh" w="full" overflow="hidden" bg="app.bg" color="app.text">
+    <Box id="app-root" position="relative" h="100dvh" w="full" overflow="hidden" bg="ab.bg" color="ab.text">
       <StatusBar />
       <ErrorBoundary>{children}</ErrorBoundary>
       <Toast />
