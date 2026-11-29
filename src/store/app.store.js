@@ -4,7 +4,7 @@ import { uid } from "utils";
 
 class AppStore {
   theme = "light"; // light | dark | system
-  language = "uz";
+  language = "auto"; // auto | uz | uz_cyrl | kaa | ru | en
   deviceId = uid("dev");
 
   // Persist qilinmaydigan UI holati
@@ -13,7 +13,7 @@ class AppStore {
   constructor() {
     makeAutoObservable(this);
     makePersistable(this, {
-      name: "AIBek.AppStore",
+      name: "AIBek.AppStore.v2",
       properties: ["theme", "language", "deviceId"],
       storage: window.localStorage,
     });

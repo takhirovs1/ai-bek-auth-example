@@ -4,7 +4,7 @@ Bolalar uchun darslik-birinchi ilova (React 19 + Vite + Chakra v3 + MobX). Rang 
 
 - Splash → ism va sinf → darrov mehmon rejimi. Rol, til, maktab so'ralmaydi.
 - Faqat bitta native ruxsat oynasi (bildirishnoma); mikrofon — AI'da birinchi bosilganda.
-- Darslik → darsliklar ro'yxati → ichida qadamlar: dars (tushuntirish) → test → natija.
+- Darslik → darsliklar ro'yxati → o'quv yo'li → dars: kitobdan ko'rish (darslik sahifasi), test, uy vazifasi.
 - Mehmon: har darslikdan 1 ta bepul dars (jami 3) va AI-Bek'ga 3 ta savol, keyin kirish.
 - Kirish Telegram kabi: telefon → SMS kod. Progress saqlanadi.
 - iOS 26 Liquid Glass tab bar: Darslik · Vazifalar · Reyting · Profil + alohida AI-Bek tugmasi (to'liq ekran). Reyting ochilganda maktab so'raladi.

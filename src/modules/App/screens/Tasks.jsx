@@ -8,7 +8,7 @@ import { Group, Row, Section } from "components/List";
 import { Bar } from "components/Progress";
 import Screen from "components/Screen";
 import learn from "store/learn.store";
-import { CHALLENGE, HOMEWORK, bookById } from "../data/course";
+import { CHALLENGE, HOMEWORK, bookById, stepsOf } from "../data/course";
 import { BookArt, Stats } from "../components/Common";
 
 const untilMidnight = () => {
@@ -40,7 +40,10 @@ const Tasks = observer(() => {
   const openHomework = (hw) => {
     if (learn.isGuest) return learn.askLogin("homework");
     learn.setTab("home");
-    return learn.openBook(hw.bookId);
+    learn.openBook(hw.bookId);
+    const step = stepsOf(bookById(hw.bookId)).find((x) => x.id === hw.stepId);
+    learn.openLesson(step);
+    return learn.setLessonView("homework");
   };
 
   return (

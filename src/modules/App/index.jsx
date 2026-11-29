@@ -13,12 +13,20 @@ import Ai from "./screens/Ai";
 import Book from "./screens/Book";
 import { Onboarding, Splash } from "./screens/Onboarding";
 import Home from "./screens/Home";
+import Lesson from "./screens/Lesson";
 import Profile from "./screens/Profile";
 import Rating from "./screens/Rating";
+import { AboutScreen, DocScreen, FaqScreen, MarketScreen, MyDataScreen, NotificationScreen, NotificationsScreen, PermissionsScreen } from "./screens/Pages";
+import { ChatSettingsScreen, LanguageScreen, ThemeScreen } from "./screens/Settings";
 import Tasks from "./screens/Tasks";
 
 const MotionBox = motion.create(Box);
 const TABS = { home: Home, tasks: Tasks, rating: Rating, profile: Profile };
+// Push qilinadigan sahifalar (iOS navigation stack): istalgan tabdan ochiladi.
+const PAGES = {
+  language: LanguageScreen, theme: ThemeScreen, chatsettings: ChatSettingsScreen, mydata: MyDataScreen, permissions: PermissionsScreen,
+  faq: FaqScreen, doc: DocScreen, notifications: NotificationsScreen, notification: NotificationScreen, market: MarketScreen, about: AboutScreen,
+};
 
 // Ilova ochilganda — faqat bitta native oyna (bildirishnoma), oldidan tushuntirish ekranisiz.
 const askNotificationsOnce = async () => {
@@ -50,6 +58,7 @@ const App = observer(() => {
 
   const Tab = TABS[learn.tab] || Home;
   const pushed = learn.tab === "home" && learn.bookId;
+
   return (
     <Box position="absolute" inset="0" overflow="hidden" bg="ab.bg" color="ab.text">
       <Tab />
@@ -62,11 +71,31 @@ const App = observer(() => {
           </MotionBox>
         )}
       </AnimatePresence>
+      <AnimatePresence>
+        {learn.stack.map((p, i) => {
+          const Page = PAGES[p.id];
+          return (
+            <MotionBox key={p.key} position="absolute" inset="0" zIndex={11 + i} boxShadow="-8px 0 24px rgba(0,0,0,0.08)"
+              initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", damping: 38, stiffness: 380 }}>
+              <Page params={p.params} />
+            </MotionBox>
+          );
+        })}
+      </AnimatePresence>
       <TabBar />
+      {/* Dars qadami — to'liq ekran (kitob, test, uy vazifasi), tab bar yopiladi */}
+      <AnimatePresence>
+        {learn.tab === "home" && learn.bookId && learn.lessonId && (
+          <MotionBox key={learn.lessonId} position="absolute" inset="0" zIndex={120} boxShadow="-8px 0 24px rgba(0,0,0,0.08)"
+            initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", damping: 38, stiffness: 380 }}>
+            <Lesson />
+          </MotionBox>
+        )}
+      </AnimatePresence>
       {/* AI-Bek — to'liq ekran (tab bar yopiladi) */}
       <AnimatePresence>
         {learn.aiOpen && (
-          <MotionBox key="ai" position="absolute" inset="0" zIndex={150}
+          <MotionBox key="ai" position="absolute" inset="0" zIndex={260}
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 36, stiffness: 340 }}>
             <Ai />
           </MotionBox>

@@ -17,9 +17,10 @@ const STEPS = [
   "Splash → ism → sinf → darrov mehmon rejimi (rol, til, maktab so'ralmaydi)",
   "Faqat bitta native oyna (bildirishnoma). Mikrofon — AI'da birinchi bosilganda",
   "Bosh sahifa: davom etish kartasi, streak, darsliklar ro'yxati",
-  "Darslik ichi — ai-bek o'quv yo'li: dars → test → natija",
+  "Darslik ichi — ai-bek o'quv yo'li; har dars: kitobdan ko'rish → test → uy vazifasi",
   "Mehmon: 3 ta bepul dars va AI'ga 3 ta savol, keyin telefon → SMS kod",
-  "AI-Bek alohida tugmadan to'liq ekranda ochiladi",
+  "AI-Bek to'liq ekranda: chatlar tarixi, «+» biriktirish, jonli ovozli suhbat (demo)",
+  "Profil bo'limlari, til / mavzu / chat sozlamalari, bildirishnomalar va BekCoin do'koni",
   "iOS 26 Liquid Glass tab bar, qotib turuvchi navigatsiya, amallar pastda",
 ];
 

@@ -6,13 +6,14 @@ import Button from "components/Button";
 import { Img } from "components/Icon";
 import { Bar } from "components/Progress";
 import Screen from "components/Screen";
+import useIsDark from "hooks/useIsDark";
 import appStore from "store/app.store";
 import learn from "store/learn.store";
-import { bookById, contentFor, stepsOf } from "../data/course";
+import { bookById, stepsOf, testOf } from "../data/course";
 import { BookArt } from "../components/Common";
 
 const MotionBox = motion.create(Box);
-const KIND = { lesson: { label: "Dars", e: "📖" }, test: { label: "Test", e: "🏆" }, homework: { label: "Uy vazifasi", e: "✏️" } };
+const KIND = { lesson: { label: "Dars", e: "📖" }, test: { label: "Test", e: "🏆" } };
 const OFFSETS = [0, 64, 88, 64, 0, -64, -88, -64]; // ilon izi
 
 const stateOf = (s, steps) => {
@@ -24,7 +25,9 @@ const stateOf = (s, steps) => {
 // Qadam — ai-bek "lesson road" plitkasi (assets/icons/lesson_screen_icon_*): o'tilgan — ko'k, joriy — katta ko'k, yopiq — kulrang.
 const Node = observer(({ s, i, state, onTap }) => {
   const big = state === "current";
+  const dark = useIsDark();
   const tile = state === "locked" ? "grey" : "blue";
+  const suffix = tile === "grey" && dark ? "_dark" : "";
   const x = OFFSETS[i % OFFSETS.length];
   return (
     <VStack gap="1" position="relative" style={{ transform: `translateX(${x}px)` }} pt={big ? "34px" : "0"}>
@@ -37,7 +40,7 @@ const Node = observer(({ s, i, state, onTap }) => {
       )}
       <Box as="button" onClick={() => onTap(s, state)} aria-label={s.title} position="relative" w={big ? "108px" : "84px"} h={big ? "110px" : "56px"}
         cursor="pointer" _active={{ transform: "translateY(4px) scale(0.97)" }} transition="transform 100ms">
-        <Box as="img" src={`/aibek/icons/lesson_screen_icon_${tile}_${big ? "big" : "small"}.svg`} alt="" w="full" h="full" draggable={false} />
+        <Box as="img" src={`/aibek/icons/lesson_screen_icon_${tile}_${big ? "big" : "small"}${suffix}.svg`} alt="" w="full" h="full" draggable={false} />
         <Box position="absolute" left="0" right="0" top={big ? "14px" : "-14px"} display="grid" placeItems="center" pointerEvents="none">
           <Box w={big ? "52px" : "40px"} h={big ? "52px" : "40px"} rounded="full" bg={state === "locked" ? "ab.surface2" : "white"} display="grid" placeItems="center"
             boxShadow="0 4px 10px rgba(16,24,40,0.15)" fontSize={big ? "28px" : "20px"} color="ab.text3"
@@ -58,7 +61,10 @@ const Book = observer(() => {
   const done = steps.filter((s) => learn.isDone(s.id)).length;
   const current = steps.find((s) => stateOf(s, steps) === "current");
 
-  const start = (s) => learn.startSession({ id: s.id, title: s.title, kind: s.kind, free: s.free, color: book.color, content: contentFor(book, s) });
+  // Dars — 3 qismli ekran (kitob, test, uy vazifasi); bo'lim testi — darrov test.
+  const start = (s) => (s.kind === "test"
+    ? learn.startSession({ id: s.id, title: s.title, kind: s.kind, free: s.free, color: book.color, content: testOf(book, s) })
+    : learn.openLesson(s));
   const tap = (s, state) => {
     if (state === "locked") return learn.isGuest ? learn.askLogin("locked") : appStore.showToast("Avval oldingi qadamni tugating");
     return start(s);

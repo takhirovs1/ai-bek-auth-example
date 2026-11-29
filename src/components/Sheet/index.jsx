@@ -1,12 +1,15 @@
 import { Box, HStack, Text } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
+import { createPortal } from "react-dom";
 import Icon from "components/Icon";
 
 const MotionBox = motion.create(Box);
 
 // iOS sheet: grabber, sarlavha + yopish (44pt), asosiy amallar pastda.
+// Portal orqali ilova ildiziga chiqariladi — ekran ichidan ochilsa ham tab bar ustida turadi.
 export default function Sheet({ open, onClose, title, children, ...props }) {
-  return (
+  const root = typeof document !== "undefined" ? document.getElementById("app-root") : null;
+  const node = (
     <AnimatePresence>
       {open && (
         <Box key="sheet" position="absolute" inset="0" zIndex={300}>
@@ -28,4 +31,5 @@ export default function Sheet({ open, onClose, title, children, ...props }) {
       )}
     </AnimatePresence>
   );
+  return root ? createPortal(node, root) : node;
 }

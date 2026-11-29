@@ -39,15 +39,15 @@ const config = defineConfig({
       colors: {
         app: {
           // Apple HIG tizim ranglari (iOS 26): label / secondaryLabel / systemGroupedBackground / fill
-          bg: { value: { base: "#FFFFFF", _dark: "#000000" } },
-          surface: { value: { base: "#FFFFFF", _dark: "#1C1C1E" } },
-          surface2: { value: { base: "#F2F2F7", _dark: "#1C1C1E" } },
+          bg: { value: { base: "#FFFFFF", _dark: "#0B1026" } },
+          surface: { value: { base: "#FFFFFF", _dark: "#161D3D" } },
+          surface2: { value: { base: "#F2F2F7", _dark: "#212A52" } },
           surface3: { value: { base: "#E5E5EA", _dark: "#2C2C2E" } },
-          text: { value: { base: "#000000", _dark: "#FFFFFF" } },
+          text: { value: { base: "#000000", _dark: "#F4F6FF" } },
           muted: { value: { base: "#8A8A8E", _dark: "#98989F" } },
           subtle: { value: { base: "#C4C4C7", _dark: "#5A5A5F" } },
           border: { value: { base: "rgba(60,60,67,0.18)", _dark: "rgba(84,84,88,0.55)" } },
-          separator: { value: { base: "rgba(60,60,67,0.29)", _dark: "rgba(84,84,88,0.65)" } },
+          separator: { value: { base: "rgba(60,60,67,0.29)", _dark: "rgba(140,160,230,0.18)" } },
           grouped: { value: { base: "#F2F2F7", _dark: "#000000" } },
           card: { value: { base: "#FFFFFF", _dark: "#1C1C1E" } },
           segThumb: { value: { base: "#FFFFFF", _dark: "#636366" } },
@@ -66,12 +66,12 @@ const config = defineConfig({
           invertText: { value: { base: "#FFFFFF", _dark: "#000000" } },
           // AI-Bek mobil ilova tokenlari (core/theme/theme_colors.dart)
           primary: { value: { base: "#4065F4", _dark: "#5B7BFF" } },
-          primarySoft: { value: { base: "#E9ECF9", _dark: "rgba(64,101,244,0.18)" } },
+          primarySoft: { value: { base: "#E9ECF9", _dark: "rgba(91,123,255,0.20)" } },
           primaryGhost: { value: { base: "#F0F3FF", _dark: "rgba(64,101,244,0.10)" } },
           onPrimary: { value: { base: "#FFFFFF", _dark: "#FFFFFF" } },
           scaffold: { value: { base: "#F2F4F8", _dark: "#171818" } },
           bubble: { value: { base: "#FFFFFF", _dark: "#232425" } },
-          stroke: { value: { base: "#EAECF0", _dark: "#2E3032" } },
+          stroke: { value: { base: "#EAECF0", _dark: "#27305A" } },
           hint: { value: { base: "#667085", _dark: "#98A2B3" } },
           ok: { value: { base: "#17B26A", _dark: "#47CD89" } },
           okSoft: { value: { base: "#ECFDF3", _dark: "rgba(23,178,106,0.16)" } },
@@ -81,34 +81,34 @@ const config = defineConfig({
           sysSheet: { value: { base: "rgba(242,242,247,0.92)", _dark: "rgba(44,44,46,0.92)" } },
           sysScrim: { value: { base: "rgba(0,0,0,0.36)", _dark: "rgba(0,0,0,0.55)" } },
           sysIosBlue: { value: { base: "#007AFF", _dark: "#0A84FF" } },
-          sysAndroid: { value: { base: "#EEF0FA", _dark: "#2A2C33" } },
+          sysAndroid: { value: { base: "#EEF0FA", _dark: "#1E2548" } },
           sysAndroidAccent: { value: { base: "#3D5AFE", _dark: "#AAB8FF" } },
         },
         // AI-Bek mobil ilovasi ranglari (lib/src/core/theme/theme_colors.dart: ThemeColors.light / .dark).
         ab: {
           primary: { value: { base: "#4065F4", _dark: "#4065F4" } },
           primaryPressed: { value: { base: "#2F51DB", _dark: "#5B7BFF" } },
-          primarySoft: { value: { base: "#E9ECF9", _dark: "rgba(64,101,244,0.20)" } }, // softBlue
-          primaryTint: { value: { base: "rgba(64,101,244,0.12)", _dark: "rgba(64,101,244,0.24)" } }, // statusInfoFill
+          primarySoft: { value: { base: "#E9ECF9", _dark: "rgba(91,123,255,0.20)" } }, // softBlue
+          primaryTint: { value: { base: "rgba(64,101,244,0.12)", _dark: "rgba(91,123,255,0.26)" } }, // statusInfoFill
           onPrimary: { value: "#FFFFFF" },
-          bg: { value: { base: "#F2F4F8", _dark: "#171818" } }, // scaffoldBackground
-          surface: { value: { base: "#FFFFFF", _dark: "#232425" } },
-          surface2: { value: { base: "#EEF0F5", _dark: "#2C2D30" } }, // surfaceSecondary
-          row: { value: { base: "#F4F5F8", _dark: "#2A2B2E" } }, // ratingRowFill
-          text: { value: { base: "#101828", _dark: "#FFFFFF" } },
-          text2: { value: { base: "#475467", _dark: "#98A2B3" } }, // gray600
-          text3: { value: { base: "#98A2B3", _dark: "#667085" } }, // gray400
-          stroke: { value: { base: "#EAECF0", _dark: "#2E3032" } }, // gray200
-          stroke2: { value: { base: "#D0D5DD", _dark: "#3A3D44" } }, // gray300
-          separator: { value: { base: "rgba(60,60,67,0.18)", _dark: "rgba(84,84,88,0.55)" } },
+          bg: { value: { base: "#F2F4F8", _dark: "#0B1026" } }, // scaffoldBackground
+          surface: { value: { base: "#FFFFFF", _dark: "#161D3D" } },
+          surface2: { value: { base: "#EEF0F5", _dark: "#212A52" } }, // surfaceSecondary
+          row: { value: { base: "#F4F5F8", _dark: "#1A2246" } }, // ratingRowFill
+          text: { value: { base: "#101828", _dark: "#F4F6FF" } },
+          text2: { value: { base: "#475467", _dark: "#A9B3DA" } }, // gray600
+          text3: { value: { base: "#98A2B3", _dark: "#6E79A8" } }, // gray400
+          stroke: { value: { base: "#EAECF0", _dark: "#27305A" } }, // gray200
+          stroke2: { value: { base: "#D0D5DD", _dark: "#36406E" } }, // gray300
+          separator: { value: { base: "rgba(60,60,67,0.18)", _dark: "rgba(140,160,230,0.18)" } },
           success: { value: { base: "#17B26A", _dark: "#47CD89" } },
-          successSoft: { value: { base: "#ECFDF3", _dark: "rgba(23,178,106,0.16)" } },
+          successSoft: { value: { base: "#ECFDF3", _dark: "rgba(71,205,137,0.16)" } },
           successText: { value: { base: "#067647", _dark: "#47CD89" } },
           error: { value: { base: "#F04438", _dark: "#F97066" } },
-          errorSoft: { value: { base: "#FEF3F2", _dark: "rgba(240,68,56,0.16)" } },
+          errorSoft: { value: { base: "#FEF3F2", _dark: "rgba(249,112,102,0.16)" } },
           errorText: { value: { base: "#B42318", _dark: "#F97066" } },
           warning: { value: { base: "#F79009", _dark: "#FDB022" } },
-          warningSoft: { value: { base: "#FFFAEB", _dark: "rgba(247,144,9,0.16)" } },
+          warningSoft: { value: { base: "#FFFAEB", _dark: "rgba(253,176,34,0.16)" } },
           warningText: { value: { base: "#B54708", _dark: "#F5B544" } },
           gold: { value: "#FFCE1B" }, // mustardYellow
           goldMedal: { value: "#FFB800" },
@@ -116,23 +116,23 @@ const config = defineConfig({
           bronze: { value: "#AB8F62" },
           onGold: { value: "#4A2C00" },
           purple: { value: "#7A5AF8" }, // voicePurple
-          purpleSoft: { value: { base: "#F4F3FF", _dark: "rgba(122,90,248,0.18)" } },
+          purpleSoft: { value: { base: "#F4F3FF", _dark: "rgba(155,138,251,0.18)" } },
           purpleText: { value: { base: "#5925DC", _dark: "#9B8AFB" } },
-          lavender: { value: { base: "#D3D3FF", _dark: "#000000" } }, // brandGradientStart
+          lavender: { value: { base: "#D3D3FF", _dark: "#1E2858" } }, // brandGradientStart
           streakEnd: { value: "#6F8DFF" },
           road: { value: "#2671DD" }, // lessonRoadGradientBlue
           mint: { value: "#ADEBB3" },
-          wash: { value: { base: "#E3E8FF", _dark: "#1B2140" } }, // lavender → fon gradienti (brandGradientStart ga yaqin)
-          avatarBoy: { value: "#D4E4FF" },
-          avatarGirl: { value: "#FFD4E4" },
-          skyBg: { value: { base: "#F0F9FF", _dark: "rgba(46,144,250,0.14)" } }, // blueLight50
-          tabBar: { value: { base: "rgba(250,250,252,0.92)", _dark: "rgba(28,28,30,0.92)" } }, // iOS UITabBar material
-          navBar: { value: { base: "rgba(242,244,248,0.88)", _dark: "rgba(23,24,24,0.88)" } },
-          tabInactive: { value: { base: "#8E8E93", _dark: "#8E8E93" } }, // iOS systemGray
-          scrim: { value: { base: "rgba(0,0,0,0.36)", _dark: "rgba(0,0,0,0.6)" } },
-          sysDialog: { value: { base: "rgba(242,242,247,0.96)", _dark: "rgba(44,44,46,0.96)" } },
+          wash: { value: { base: "#E3E8FF", _dark: "#18214F" } }, // lavender → fon gradienti (brandGradientStart ga yaqin)
+          avatarBoy: { value: { base: "#D4E4FF", _dark: "#2A3870" } },
+          avatarGirl: { value: { base: "#FFD4E4", _dark: "#5A2A4A" } },
+          skyBg: { value: { base: "#F0F9FF", _dark: "rgba(91,123,255,0.14)" } }, // blueLight50
+          tabBar: { value: { base: "rgba(250,250,252,0.92)", _dark: "rgba(22,29,61,0.78)" } }, // iOS UITabBar material
+          navBar: { value: { base: "rgba(242,244,248,0.88)", _dark: "rgba(11,16,38,0.74)" } },
+          tabInactive: { value: { base: "#8E8E93", _dark: "#8A93BD" } }, // iOS systemGray
+          scrim: { value: { base: "rgba(0,0,0,0.36)", _dark: "rgba(3,6,20,0.62)" } },
+          sysDialog: { value: { base: "rgba(242,242,247,0.96)", _dark: "rgba(30,37,72,0.96)" } },
           sysBlue: { value: { base: "#007AFF", _dark: "#0A84FF" } },
-          sysAndroid: { value: { base: "#EEF0FA", _dark: "#2A2C33" } },
+          sysAndroid: { value: { base: "#EEF0FA", _dark: "#1E2548" } },
           sysAndroidAccent: { value: { base: "#3D5AFE", _dark: "#AAB8FF" } },
         },
       },

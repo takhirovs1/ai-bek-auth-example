@@ -8,6 +8,7 @@ import Icon, { Img } from "components/Icon";
 import { Bar } from "components/Progress";
 import learn, { GUEST_LESSON_LIMIT } from "store/learn.store";
 import { speak } from "utils/tts";
+import AiHint, { hintFor } from "./AiHint";
 
 const MotionBox = motion.create(Box);
 
@@ -90,7 +91,7 @@ const Result = ({ reward, accuracy, guestCount, onDone }) => (
         <Img src="homework_success.webp" size={200} css={{ animation: "float-y 3.5s var(--ease-steady) infinite" }} />
       </Box>
       <Text mt="5" fontSize="28px" fontWeight="700" letterSpacing="-0.4px">Barakalla! 🎉</Text>
-      <Text mt="1" fontSize="17px" color="ab.text2">Dars va test muvaffaqiyatli tugadi</Text>
+      <Text mt="1" fontSize="17px" color="ab.text2">Test muvaffaqiyatli tugadi</Text>
     </MotionBox>
     <HStack w="full" gap="2.5" mb="4">
       {[
@@ -195,6 +196,7 @@ const Session = observer(({ session }) => {
                   {q.type === "choice" && <Choice q={q} value={value} onPick={setValue} locked={!!checked} />}
                   {q.type === "grid" && <Grid q={q} value={value} onPick={setValue} locked={!!checked} />}
                   {q.type === "words" && <Words q={q} value={value} onPick={setValue} locked={!!checked} />}
+                  {checked !== "ok" && <Box mt="5"><AiHint question={q.prompt} hint={hintFor(q)} /></Box>}
                 </MotionBox>
               )}
             </AnimatePresence>

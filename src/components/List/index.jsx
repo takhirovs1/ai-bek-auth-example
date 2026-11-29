@@ -49,3 +49,18 @@ export function Row({ icon, iconBg = "ab.primary", title, sub, value, right, onC
 export function Card({ children, ...props }) {
   return <Box rounded="20px" bg="ab.surface" p="4" {...props}>{children}</Box>;
 }
+
+// iOS UISwitch (51×31).
+export function Toggle({ on, onChange, label }) {
+  return (
+    <Box as="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} w="51px" h="31px" minW="51px" rounded="full" p="2px"
+      bg={on ? "ab.success" : "ab.stroke2"} transition="background 180ms" cursor="pointer">
+      <Box w="27px" h="27px" rounded="full" bg="white" boxShadow="0 2px 6px rgba(0,0,0,0.2)" transform={on ? "translateX(20px)" : "none"} transition="transform 180ms" />
+    </Box>
+  );
+}
+
+// Guruh sarlavhasi (iOS: kichik, kulrang, katta harflarda).
+export function GroupLabel({ children, ...props }) {
+  return <Text mx="5" mt="6" mb="2" fontSize="13px" color="ab.text2" textTransform="uppercase" letterSpacing="0.4px" {...props}>{children}</Text>;
+}

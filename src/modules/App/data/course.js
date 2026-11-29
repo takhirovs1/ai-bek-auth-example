@@ -1,28 +1,39 @@
-// Demo ma'lumotlari: darsliklar → bo'limlar → qadamlar (dars / test / uy vazifasi).
-// Dars oqimi: tushuntirish (2–3 slayd) → test savollari → natija.
+// Demo ma'lumotlari: darsliklar → bo'limlar → qadamlar (dars / bo'lim testi).
+// Har bir dars 3 qismdan iborat: kitobdan ko'rish (darslik sahifasi) → test → uy vazifasi.
 // Mehmon har darslikdan faqat 1-darsni (free) o'ta oladi — jami 3 ta bepul dars.
 // Savol turlari: choice (variantlar), grid (rasmli kartalar), words (so'zlardan gap yig'ish).
 
 const MATH_1 = {
-  theory: [
-    { img: "matematika_image.png", title: "Natural sonlar", text: "Narsalarni sanaganda ishlatadigan sonlar — natural sonlar: 1, 2, 3, 4, 5 …" },
-    { emoji: "🍎🍎🍎", title: "Misol", text: "Savatda 3 ta olma bor. «3» — natural son. 0 natural son emas: «nol ta olma»ni sanamaymiz." },
-    { emoji: "🔢", title: "Taqqoslash", text: "Ko'p xonali sonlarni chapdan o'ngga, xonama-xona taqqoslaymiz: 1 240 > 1 204." },
-  ],
+  page: {
+    no: 5, section: "1-dars", color: "#4065F4",
+    blocks: [
+      { type: "rule", title: "Natural sonlar", text: "Narsalarni sanashda ishlatiladigan 1, 2, 3, 4, 5, … sonlar natural sonlar deyiladi. Eng kichik natural son — 1. 0 natural son emas." },
+      { type: "ex", n: 1, title: "Sanang va yozing.", grid: ["🍎🍎🍎", "✏️✏️✏️✏️✏️", "⚽⚽", "📚📚📚📚"] },
+      { type: "ex", n: 2, title: "Sonlarni o'qing: 125, 1 240, 3 008, 10 500." },
+      { type: "ex", n: 3, title: "Qaysi biri katta? 1 204 va 1 240; 999 va 1 000." },
+    ],
+  },
+  homework: { ref: "6-bet · 4-mashq", task: "125 sonini so'z bilan yozing.", accept: ["bir yuz yigirma besh", "yuz yigirma besh"], hint: "Masalan: bir yuz …", help: "125 = 1 ta yuz + 2 ta o'n + 5 ta bir. Avval «bir yuz» deb boshla, keyin o'nliklarni yoz." },
   questions: [
-    { type: "choice", prompt: "Qaysi son eng katta?", options: ["1 024", "1 240", "1 204", "1 042"], answer: "1 240" },
+    { type: "choice", prompt: "Qaysi son eng katta?", options: ["1 024", "1 240", "1 204", "1 042"], answer: "1 240", hint: "Sonlarni chapdan o'ngga, xonama-xona solishtir: minglar bir xil bo'lsa, yuzlar xonasiga qara." },
     { type: "grid", prompt: "12 + 9 nechaga teng?", options: [{ v: "19", e: "19" }, { v: "21", e: "21" }, { v: "22", e: "22" }, { v: "31", e: "31" }], answer: "21", big: true },
-    { type: "choice", prompt: "0 (nol) natural sonmi?", options: ["Ha", "Yo'q"], answer: "Yo'q" },
+    { type: "choice", prompt: "0 (nol) natural sonmi?", options: ["Ha", "Yo'q"], answer: "Yo'q", hint: "Natural sonlar narsalarni sanashda ishlatiladi. «Nol ta olma»ni sanaymizmi? 🙂" },
     { type: "words", prompt: "125 sonini so'z bilan yozing", bank: ["yigirma", "bir", "besh", "yuz", "o'n"], answer: ["bir", "yuz", "yigirma", "besh"] },
     { type: "grid", prompt: "Qaysi biri juft son?", options: [{ v: "7", e: "7" }, { v: "15", e: "15" }, { v: "28", e: "28" }, { v: "33", e: "33" }], answer: "28", big: true },
   ],
 };
 
 const ENG_1 = {
-  theory: [
-    { emoji: "🌍", title: "Around the world", text: "Bugun davlatlar nomlarini inglizchada o'rganamiz." },
-    { emoji: "🇫🇷 🇮🇹 🇪🇸", title: "Countries", text: "France — Fransiya, Italy — Italiya, Spain — Ispaniya. Davlat nomi doim bosh harf bilan yoziladi.", say: "France. Italy. Spain." },
-  ],
+  page: {
+    no: 6, section: "Vocabulary", color: "#17B26A",
+    blocks: [
+      { type: "ex", n: 1, title: "Listen and look.", grid: ["🇬🇧", "🇲🇽", "🇨🇴", "🇧🇷", "🇺🇸", "🇫🇷", "🇮🇹", "🇪🇸", "🇷🇺", "🇨🇳"], numbered: true },
+      { type: "words", items: ["a Brazil", "b China", "c Colombia", "d France", "e Italy", "f Mexico", "g Russia", "h Spain", "i the United Kingdom", "j the United States"] },
+      { type: "ex", n: 2, title: "Listen and repeat. Then match." },
+      { type: "ex", n: 3, title: "Which country has a yellow, blue and red flag? — Colombia!" },
+    ],
+  },
+  homework: { ref: "6-bet · 2-mashq", task: "Match the flags with the countries: 1 🇬🇧, 6 🇫🇷, 7 🇮🇹. Write the pairs as a number and a letter.", accept: ["1i", "6d", "7e"], all: true, hint: "Masalan: 1i, 6d, 7e", help: "Darslik sahifasidagi ro'yxatga qara: har davlatning harfi bor (d France, e Italy…). Bayroq raqamini shu harf bilan juftla." },
   questions: [
     { type: "grid", prompt: "«France» qaysi bayroq?", say: "France", options: [{ v: "ru", e: "🇷🇺" }, { v: "fr", e: "🇫🇷" }, { v: "it", e: "🇮🇹" }, { v: "es", e: "🇪🇸" }], answer: "fr" },
     { type: "choice", prompt: "Which country has a yellow, blue and red flag?", media: "🇨🇴", options: ["Colombia", "Brazil", "China", "Mexico"], answer: "Colombia" },
@@ -32,10 +43,15 @@ const ENG_1 = {
 };
 
 const RUS_1 = {
-  theory: [
-    { emoji: "🏫", title: "День знаний", text: "1-sentabr — Bilimlar kuni. Ruschada: «День знаний»." },
-    { emoji: "📕 ✏️ 🎒", title: "Слова", text: "книга — kitob, ручка — ruchka, рюкзак — ryukzak, школа — maktab.", say: "книга, ручка, рюкзак, школа", lang: "ru" },
-  ],
+  page: {
+    no: 4, section: "День знаний", color: "#F04438",
+    blocks: [
+      { type: "rule", title: "1 сентября — День знаний", text: "В этот день дети идут в школу. Они несут книги, ручки и рюкзаки." },
+      { type: "ex", n: 1, title: "Посмотри и назови.", grid: ["📕 книга", "✏️ ручка", "🎒 рюкзак", "🏫 школа"] },
+      { type: "ex", n: 2, title: "Прочитай: Сегодня день знаний." },
+    ],
+  },
+  homework: { ref: "5-bet · 3-mashq", task: "«Maktab» so'zini ruschada yozing.", accept: ["школа", "shkola"], hint: "Masalan: ш…", help: "Sahifadagi so'zlar ro'yxatida 🏫 belgisi yonidagi so'zni top — u «ш» harfi bilan boshlanadi." },
   questions: [
     { type: "grid", prompt: "«книга» qaysi biri?", say: "книга", lang: "ru", options: [{ v: "book", e: "📕" }, { v: "pen", e: "✏️" }, { v: "bag", e: "🎒" }, { v: "school", e: "🏫" }], answer: "book" },
     { type: "choice", prompt: "«Maktab» ruschada qanday bo'ladi?", options: ["Школа", "Класс", "Урок", "Учитель"], answer: "Школа" },
@@ -44,14 +60,21 @@ const RUS_1 = {
 };
 
 const NAT_1 = {
-  theory: [{ emoji: "🌳", title: "Tirik tabiat", text: "Tirik organizmlar o'sadi, oziqlanadi va ko'payadi: o'simliklar, hayvonlar, odamlar." }],
+  page: {
+    no: 8, section: "Tirik tabiat", color: "#7A5AF8",
+    blocks: [
+      { type: "rule", title: "Tirik va jonsiz tabiat", text: "Tirik organizmlar nafas oladi, oziqlanadi, o'sadi va ko'payadi. Tosh, suv, havo — jonsiz tabiat." },
+      { type: "ex", n: 1, title: "Tirik organizmlarni toping.", grid: ["🌳", "🪨", "🐈", "🚗", "🌻", "⚽"] },
+    ],
+  },
+  homework: { ref: "9-bet · 1-mashq", task: "Uyingizdagi 3 ta tirik organizmni yozing.", accept: [""], hint: "Masalan: mushuk, gul, …" },
   questions: [
     { type: "grid", prompt: "Qaysi biri tirik organizm?", options: [{ v: "stone", e: "🪨", l: "Tosh" }, { v: "tree", e: "🌳", l: "Daraxt" }, { v: "car", e: "🚗", l: "Mashina" }, { v: "ball", e: "⚽", l: "To'p" }], answer: "tree" },
     { type: "choice", prompt: "O'simliklar qaysi gazni chiqaradi?", media: "🌱", options: ["Kislorod", "Karbonat angidrid", "Azot"], answer: "Kislorod" },
   ],
 };
 
-const step = (id, kind, title, extra = {}) => ({ id, kind, title, mins: kind === "test" ? 5 : kind === "homework" ? 10 : 8, ...extra });
+const step = (id, kind, title, extra = {}) => ({ id, kind, title, mins: kind === "test" ? 5 : 15, ...extra });
 
 // color — kartochka urg'usi (AI-Bek palitrasi), soft — och fon.
 export const BOOKS = [
@@ -68,7 +91,6 @@ export const BOOKS = [
         step("m2", "lesson", "Sonlarni taqqoslash"),
         step("m3", "test", "Mavzu testi"),
         step("m4", "lesson", "Qo'shish va ayirish"),
-        step("m5", "homework", "Uy vazifasi"),
       ] },
       { title: "2-bo'lim · Kasrlar", steps: [
         step("m6", "lesson", "Oddiy kasrlar"),
@@ -89,7 +111,6 @@ export const BOOKS = [
         step("e1", "lesson", "Countries & flags", { free: true, content: ENG_1 }),
         step("e2", "lesson", "Nationalities"),
         step("e3", "test", "Vocabulary test"),
-        step("e4", "homework", "Workbook, 4-bet"),
       ] },
       { title: "Unit 2 · My family", steps: [
         step("e5", "lesson", "Family members"),
@@ -132,18 +153,20 @@ export const BOOKS = [
 export const bookById = (id) => BOOKS.find((b) => b.id === id) || BOOKS[0];
 export const stepsOf = (book) => book.units.flatMap((u) => u.steps);
 
-// Kontenti yo'q qadam uchun — darslikning 1-darsidan savollar (test va uy vazifasi — faqat savollar).
-export const contentFor = (book, s) => {
-  const base = s.content || stepsOf(book).find((x) => x.content)?.content || MATH_1;
-  if (s.kind === "lesson") return base;
-  return { theory: [], questions: [...base.questions].sort(() => Math.random() - 0.5) };
+// Kontenti yo'q qadam uchun — darslikning 1-darsidagi sahifa, savollar va uy vazifasi (demo).
+export const contentFor = (book, s) => s.content || stepsOf(book).find((x) => x.content)?.content || MATH_1;
+
+// Test qismi: faqat savollar (bo'lim testida aralashtiriladi).
+export const testOf = (book, s) => {
+  const c = contentFor(book, s);
+  return { theory: [], questions: s.kind === "test" ? [...c.questions].sort(() => Math.random() - 0.5) : c.questions };
 };
 
 export const CHALLENGE = { theory: [], questions: [MATH_1.questions[1], ENG_1.questions[0], RUS_1.questions[1], MATH_1.questions[4], ENG_1.questions[2]] };
 
 export const HOMEWORK = [
-  { id: "hw1", bookId: "math", title: "Natural sonlarni taqqoslash", due: "Ertaga", coins: 10 },
-  { id: "hw2", bookId: "eng", title: "Workbook, 4-bet", due: "2 kun", coins: 10 },
+  { id: "hw1", bookId: "math", stepId: "m1", title: "6-bet · 4-mashq", due: "Ertaga", coins: 10 },
+  { id: "hw2", bookId: "eng", stepId: "e1", title: "6-bet · 2-mashq", due: "2 kun", coins: 10 },
 ];
 
 export const LEAGUE = [

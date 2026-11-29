@@ -1,6 +1,9 @@
 import { Box, HStack, Text, VStack } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
+import { useState } from "react";
+import { IoLockClosed } from "react-icons/io5";
 import Icon, { Img } from "components/Icon";
+import Sheet from "components/Sheet";
 import { Section } from "components/List";
 import { Badge, Bar, Ring } from "components/Progress";
 import Screen from "components/Screen";
@@ -34,7 +37,7 @@ const ContinueCard = observer(({ book, step }) => (
   </Box>
 ));
 
-const BookRow = observer(({ book }) => {
+const BookRow = observer(({ book, grade }) => {
   const steps = stepsOf(book);
   const p = progressOf(book);
   const next = nextStep(book);
@@ -49,7 +52,7 @@ const BookRow = observer(({ book }) => {
           {free && <Badge tone="success">Bepul dars</Badge>}
         </HStack>
         <Text fontSize="14px" color="ab.text2" truncate>{next ? next.title : "Hammasi o'tildi 🎉"}</Text>
-        <Text fontSize="12.5px" color="ab.text3">{steps.length} ta qadam</Text>
+        <Text fontSize="12.5px" color="ab.text3">{grade}-sinf · {steps.length} ta qadam</Text>
       </Box>
       <Ring value={p} size={52} color={book.color}>
         <Text fontSize="12.5px" fontWeight="700">{Math.round(p * 100)}%</Text>
@@ -59,10 +62,42 @@ const BookRow = observer(({ book }) => {
 });
 
 // Bosh sahifa: salomlashish, davom etish, kunlik ko'rsatkichlar, darsliklar ro'yxati.
+// Sinf tanlash: o'z sinfi va pastki sinflar ochiq (11 → 1), yuqori sinflar yopiq.
+const GradePicker = observer(() => {
+  const [open, setOpen] = useState(false);
+  const view = learn.viewGrade || learn.grade;
+  return (
+    <>
+      <HStack as="button" onClick={() => setOpen(true)} h="36px" px="3" gap="1" rounded="full" bg="ab.primarySoft" color="ab.primary" fontSize="15px" fontWeight="600" cursor="pointer">
+        {view}-sinf <Icon name="chevron-down" size={16} />
+      </HStack>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Sinfni tanlang">
+        <Text fontSize="15px" color="ab.text2" mb="4">O'z sinfing va undan pastki sinflar darsliklarini takrorlash uchun ochishing mumkin.</Text>
+        <Box display="grid" gridTemplateColumns="repeat(4, 1fr)" gap="2.5" mb="3">
+          {Array.from({ length: 11 }, (_, i) => i + 1).map((g) => {
+            const locked = g > learn.grade;
+            const on = g === view;
+            return (
+              <Box as="button" key={g} disabled={locked} onClick={() => { learn.setViewGrade(g); setOpen(false); }} h="66px" rounded="16px" cursor={locked ? "default" : "pointer"}
+                display="flex" flexDirection="column" alignItems="center" justifyContent="center" position="relative"
+                bg={on ? "ab.primary" : "ab.surface"} color={on ? "white" : locked ? "ab.text3" : "ab.text"} opacity={locked ? 0.55 : 1}>
+                <Text fontSize="22px" fontWeight="700" lineHeight="1">{g}</Text>
+                <Text fontSize="11px" fontWeight="600">{g === learn.grade ? "mening" : "sinf"}</Text>
+                {locked && <Box position="absolute" top="6px" right="7px"><IoLockClosed size={12} /></Box>}
+              </Box>
+            );
+          })}
+        </Box>
+      </Sheet>
+    </>
+  );
+});
+
 const Home = observer(() => {
+  const view = learn.viewGrade || learn.grade;
   const resume = BOOKS.map((b) => ({ b, s: nextStep(b) })).find(({ b, s }) => s && (!learn.isGuest || s.free));
   return (
-    <Screen title="Darslik" large={false} right={<Stats />}
+    <Screen title="" large={false} right={<Stats />}
       header={(
         <HStack px="4" pt="1" gap="3">
           <Img src="child_boy_avatar.png" size={48} rounded="full" bg="ab.avatarBoy" />
@@ -96,9 +131,26 @@ const Home = observer(() => {
 
       <GuestBanner mt="3" />
 
-      <Section title="Darsliklarim" action={<Text fontSize="15px" color="ab.text2">{learn.grade}-sinf</Text>}>
+      {/* Market — BekCoin do'koni */}
+      <HStack as="button" onClick={() => learn.push("market")} mx="4" mt="3" w="calc(100% - 32px)" p="4" gap="3.5" rounded="22px" textAlign="left" cursor="pointer"
+        bg="ab.surface" position="relative" overflow="hidden" _active={{ transform: "scale(0.98)" }} transition="transform 120ms">
+        <Img src="samsung_buds.png" size={64} />
+        <Box flex="1">
+          <Text fontSize="17px" fontWeight="700">BekCoin do'koni</Text>
+          <Text fontSize="14px" color="ab.text2">Tangalarni sovg'alarga almashtir</Text>
+        </Box>
+        <HStack h="34px" px="3" gap="1.5" rounded="full" bg="ab.warningSoft"><Img src="coin.png" size={18} /><Text fontWeight="700" color="ab.warningText">{learn.coins}</Text></HStack>
+      </HStack>
+
+      <Section title="Darsliklarim" action={<GradePicker />}>
+        {view !== learn.grade && (
+          <HStack mb="2.5" p="3" gap="2.5" rounded="16px" bg="ab.skyBg">
+            <Icon name="info" size={20} color="ab.primary" />
+            <Text flex="1" fontSize="14px" color="ab.text2">{view}-sinf darsliklari — takrorlash uchun. O'z sinfing: {learn.grade}-sinf.</Text>
+          </HStack>
+        )}
         <VStack align="stretch" gap="2.5">
-          {BOOKS.map((b) => <BookRow key={b.id} book={b} />)}
+          {BOOKS.map((b) => <BookRow key={b.id} book={b} grade={view} />)}
         </VStack>
       </Section>
     </Screen>
