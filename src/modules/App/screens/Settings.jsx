@@ -177,14 +177,14 @@ export const ChatSettingsScreen = observer(() => {
   return (
     <Screen title="Chat sozlamalari" large={false} back={{ onClick: () => learn.pop() }}>
       {/* Jonli namuna: balandligi qotgan — o'lcham o'zgarsa faqat matn o'zgaradi, sahifa siljimaydi */}
-      <Box mx="4" mt="2" p="4" h="230px" overflow="hidden" rounded="24px" bg="ab.surface" display="flex" flexDirection="column" justifyContent="center">
+      <Box mx="4" mt="2" p="4" h="272px" overflow="hidden" rounded="24px" bg="ab.surface" display="flex" flexDirection="column" justifyContent="center">
         <Box ml="auto" w="fit-content" maxW="80%" px="3.5" py="2" rounded="18px" roundedBottomRight="6px" bg="ab.primary" color="white" fontSize={`${size.px}px`}>
           Kasrlarni qanday qo'shaman?
         </Box>
         <HStack mt="2.5" align="flex-end" gap="2">
           <Box w="28px" h="28px" minW="28px" rounded="full" bg="ab.primary" color="white" display="grid" placeItems="center"><Icon name="star" size={16} /></Box>
           <Box px="3.5" py="2.5" rounded="18px" roundedBottomLeft="6px" bg="ab.surface2" fontSize={`${size.px}px`} lineHeight="1.45">
-            <b>Kasrlarni qo'shish.</b> Maxrajlari bir xil bo'lsa, faqat suratlarni qo'shamiz: 1/5 + 2/5 = 3/5.
+            Maxrajlar bir xil bo'lsa, suratlarni qo'shamiz: 1/5 + 2/5 = 3/5.
           </Box>
         </HStack>
       </Box>

@@ -123,7 +123,7 @@ class LearnStore {
     if (this.chat.length) this.saveChat();
     this.chatId = uid("h");
     this.chat = [
-      { id: uid("m"), from: "me", text: `Shu savolda yordam kerak: «${question}»` },
+      { id: uid("m"), from: "me", text: `Shu savolda yordam kerak: ${question.includes("«") ? question : `«${question}»`}` },
       { id: uid("m"), from: "ai", text: `${hint}\n\nKeling, birga yechamiz — qaysi qadami tushunarsiz? 🙂` },
     ];
     this.aiOpen = true;
