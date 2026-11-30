@@ -18,6 +18,7 @@ import Profile from "./screens/Profile";
 import Rating from "./screens/Rating";
 import { AboutScreen, DocScreen, FaqScreen, MarketScreen, MyDataScreen, NotificationScreen, NotificationsScreen, PermissionsScreen } from "./screens/Pages";
 import { ChatSettingsScreen, LanguageScreen, ThemeScreen } from "./screens/Settings";
+import { AchievementsScreen, AnalysisScreen, BekCoinScreen, PaymentScreen, StreakSheet, SubjectScreen, SubscriptionScreen } from "./screens/More";
 import Tasks from "./screens/Tasks";
 
 const MotionBox = motion.create(Box);
@@ -26,6 +27,7 @@ const TABS = { home: Home, tasks: Tasks, rating: Rating, profile: Profile };
 const PAGES = {
   language: LanguageScreen, theme: ThemeScreen, chatsettings: ChatSettingsScreen, mydata: MyDataScreen, permissions: PermissionsScreen,
   faq: FaqScreen, doc: DocScreen, notifications: NotificationsScreen, notification: NotificationScreen, market: MarketScreen, about: AboutScreen,
+  achievements: AchievementsScreen, bekcoin: BekCoinScreen, analysis: AnalysisScreen, subject: SubjectScreen, subscription: SubscriptionScreen, payment: PaymentScreen,
 };
 
 // Ilova ochilganda — faqat bitta native oyna (bildirishnoma), oldidan tushuntirish ekranisiz.
@@ -102,6 +104,7 @@ const App = observer(() => {
         )}
       </AnimatePresence>
       <SchoolSheet />
+      <StreakSheet />
       <LoginSheet />
       <AnimatePresence>
         {learn.session && <Session key={learn.session.key} session={learn.session} />}

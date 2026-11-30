@@ -7,7 +7,7 @@ import Button from "components/Button";
 import Icon, { Img } from "components/Icon";
 import Screen, { GlassButton } from "components/Screen";
 import appStore from "store/app.store";
-import learn from "store/learn.store";
+import learn, { AI_PENALTY, HW_REWARD } from "store/learn.store";
 import AiHint, { hintFor } from "../components/AiHint";
 import { bookById, contentFor, stepsOf, testOf } from "../data/course";
 
@@ -92,30 +92,38 @@ const matches = (hw, answer) => {
   return hw.all ? keys.every((k) => a.replace(/\s/g, "").includes(k)) : keys.some((k) => a.includes(k));
 };
 
-// Uy vazifasi: topshiriq, javob maydoni, AI-Bek yordami; to'g'ri bo'lsa — tanga.
-const HomeworkView = observer(({ step, content }) => {
+// Uy vazifasi (ai-bek kabi): fan kvotasi, "O'zim qilaman" yoki "AI yordami −5%", javob pastda.
+// Header'da AI tugmasi yo'q — AI faqat shtraf bilan, ongli tanlov orqali.
+const HomeworkView = observer(({ step, content, bookId }) => {
   const hw = content.homework;
+  const state = learn.hw[step.id] || {};
   const [answer, setAnswer] = useState("");
-  const [result, setResult] = useState(learn.part(step.id, "homework") ? "ok" : null);
+  const [result, setResult] = useState(state.ok ? "ok" : null);
+  const [mode, setMode] = useState(state.ai ? "ai" : state.attempts ? "self" : null); // null | self | ai
+  const [earned, setEarned] = useState(0);
+  const hint = hw.help || hintFor({ type: "homework" });
+  const reward = Math.round(HW_REWARD * (state.ai ? 1 - AI_PENALTY : 1));
+
+  const useAi = () => {
+    learn.useHomeworkAi(step.id, bookId);
+    setMode("ai");
+  };
 
   const check = () => {
-    if (matches(hw, answer)) {
+    const ok = matches(hw, answer);
+    const got = learn.submitHomework(step.id, bookId, ok);
+    if (ok) {
+      setEarned(got);
       setResult("ok");
-      if (!learn.part(step.id, "homework")) {
-        learn.markPart(step.id, "homework");
-        learn.addCoins(10);
-      }
-    } else {
-      setResult("bad");
-    }
+    } else setResult("bad");
   };
 
   return (
-    <Screen title={hw.ref} large={false} tabBar={false} back={{ onClick: () => learn.setLessonView(null) }} right={<AiButton />}
-      footer={result === "ok" ? <Button variant="success" onClick={() => learn.setLessonView(null)}>Tayyor</Button> : (
-        // Javob maydoni ham pastda — barmoq zonasida, klaviatura ustida.
+    <Screen title={hw.ref} large={false} tabBar={false} back={{ onClick: () => learn.setLessonView(null) }}
+      footer={result === "ok" ? <Button variant="success" onClick={() => learn.setLessonView(null)}>Tayyor</Button> : mode ? (
+        // Javob maydoni pastda — barmoq zonasida, klaviatura ustida.
         <VStack align="stretch" gap="2">
-          {result === "bad" && <Text px="1" fontSize="14px" color="ab.errorText" fontWeight="500">Hali to'g'ri emas. Yana urinib ko'r yoki AI-Bek'dan so'ra.</Text>}
+          {result === "bad" && <Text px="1" fontSize="14px" color="ab.errorText" fontWeight="500">Hali to'g'ri emas. Sahifani qayta ko'rib, yana urinib ko'r.</Text>}
           <HStack className="liquid" align="flex-end" p="1.5" pl="4" rounded="22px" gap="2">
             <Box as="textarea" value={answer} onChange={(e) => { setAnswer(e.target.value); setResult(null); }} placeholder={hw.hint} rows={1}
               flex="1" py="2.5" bg="transparent" border="0" outline="0" resize="none" color="ab.text" fontSize="17px" fontFamily="inherit" />
@@ -124,15 +132,38 @@ const HomeworkView = observer(({ step, content }) => {
           </HStack>
           <Button disabled={!answer.trim()} onClick={check}>Javobni tekshirish</Button>
         </VStack>
+      ) : (
+        // Avval tanlov: o'zi yechadimi yoki AI yordamida (−5%).
+        <VStack align="stretch" gap="2">
+          <Text px="1" fontSize="14px" color="ab.text2">Bu savolni qanday yechmoqchisiz?</Text>
+          <HStack gap="2.5">
+            <HStack as="button" onClick={() => setMode("self")} flex="1" h="60px" px="3" gap="2.5" rounded="18px" bg="ab.surface" textAlign="left" cursor="pointer"
+              _active={{ transform: "scale(0.97)" }} transition="transform 120ms">
+              <Box w="36px" h="36px" minW="36px" rounded="full" bg="ab.primarySoft" color="ab.primary" display="grid" placeItems="center"><Icon name="pencil-outline" size={18} /></Box>
+              <Text fontSize="15px" fontWeight="600">O'zim qilaman</Text>
+            </HStack>
+            <HStack as="button" onClick={useAi} flex="1" h="60px" px="3" gap="2.5" rounded="18px" bg="ab.surface" textAlign="left" cursor="pointer"
+              _active={{ transform: "scale(0.97)" }} transition="transform 120ms">
+              <Box w="36px" h="36px" minW="36px" rounded="full" bg="ab.primary" color="white" display="grid" placeItems="center"><Icon name="star" size={18} /></Box>
+              <Box><Text fontSize="15px" fontWeight="600" lineHeight="1.2">AI yordami</Text><Text fontSize="12.5px" fontWeight="700" color="ab.warning">−5% shtraf</Text></Box>
+            </HStack>
+          </HStack>
+        </VStack>
       )}>
-      <HStack px="4" pt="2" gap="2">
+      <HStack px="4" pt="2" gap="2" flexWrap="wrap">
         <HStack h="36px" px="3" gap="1.5" rounded="full" bg="ab.warningSoft" color="ab.warningText" fontSize="14px" fontWeight="600">
-          <Img src="coin.png" size={18} /> +10 tanga
+          <Img src="coin.png" size={18} /> Kvota {learn.quota[bookId]}
+        </HStack>
+        <HStack h="36px" px="3" gap="1.5" rounded="full" bg="ab.surface" fontSize="14px" fontWeight="600" color={state.ai ? "ab.warningText" : "ab.text2"}>
+          <Icon name="star" size={15} /> AI-BEK yordami <Text as="span" color="ab.warning">−5%</Text>
         </HStack>
       </HStack>
 
       <Box mx="4" mt="3" p="4" rounded="22px" bg="ab.surface">
-        <Text fontSize="19px" fontWeight="700" lineHeight="1.35">{hw.task}</Text>
+        <HStack w="fit-content" h="30px" px="2.5" gap="1.5" rounded="full" bg="ab.primarySoft" color="ab.primary" fontSize="13px" fontWeight="600">
+          <Icon name="pencil-outline" size={14} /> Javobni yozma tarzda kiritasiz · +{reward} BekCoin
+        </HStack>
+        <Text mt="2.5" fontSize="19px" fontWeight="700" lineHeight="1.35">{hw.task}</Text>
         <Box mt="3" maxH="150px" overflow="hidden" rounded="12px" position="relative">
           <Box transform="scale(0.82)" transformOrigin="top left" w="122%"><BookPage page={content.page} compact /></Box>
           <Box position="absolute" inset="0" bgImage="linear-gradient(180deg, transparent 50%, var(--chakra-colors-ab-surface) 100%)" />
@@ -142,8 +173,8 @@ const HomeworkView = observer(({ step, content }) => {
         </HStack>
       </Box>
 
-      {result !== "ok" && (
-        <Box mx="4" mt="3"><AiHint question={hw.task} hint={hw.help || hintFor({ type: "homework" })} compact /></Box>
+      {mode === "ai" && result !== "ok" && (
+        <Box mx="4" mt="3"><AiHint question={hw.task} hint={hint} used compact /></Box>
       )}
 
       <AnimatePresence mode="wait">
@@ -153,12 +184,14 @@ const HomeworkView = observer(({ step, content }) => {
             <Img src="homework_success.webp" size={72} />
             <Box>
               <Text fontSize="18px" fontWeight="700" color="ab.successText">Barakalla! Vazifa bajarildi</Text>
-              <Text fontSize="14px" color="ab.text2">+10 tanga hisobingizga qo'shildi</Text>
+              <Text fontSize="14px" color="ab.text2">
+                {earned ? `+${earned} BekCoin · +10 XP` : "Natija saqlandi"}{state.ai ? " · AI-BEK yordamida (−5%)" : ""}
+              </Text>
             </Box>
           </MotionBox>
         )}
       </AnimatePresence>
-      <Box h="110px" />
+      <Box h="130px" />
     </Screen>
   );
 });
@@ -169,12 +202,12 @@ const Lesson = observer(() => {
   const step = stepsOf(book).find((s) => s.id === learn.lessonId);
   if (!step) return null;
   const content = contentFor(book, step);
-  const startTest = () => learn.startSession({ id: step.id, title: step.title, kind: "lesson", free: step.free, color: book.color, content: testOf(book, step) });
+  const startTest = () => learn.startSession({ id: step.id, title: step.title, kind: "lesson", bookId: book.id, color: book.color, content: testOf(book, step) });
   const done = (k) => (k === "test" ? learn.part(step.id, "test") || learn.isDone(step.id) : learn.part(step.id, k));
   const sub = {
     page: `Darslik sahifasi · ${content.page.no}-bet`,
-    test: `${content.questions.length} ta savol · +${10 + content.questions.length * 2} XP`,
-    homework: `${content.homework.ref} · +10 tanga`,
+    test: `${content.questions.length} ta savol · natija tahlilga yoziladi`,
+    homework: `${content.homework.ref} · Kvota ${learn.quota[book.id]}`,
   };
   const open = (k) => {
     if (k === "page") {
@@ -233,7 +266,7 @@ const Lesson = observer(() => {
         {learn.lessonView && (
           <MotionBox key={learn.lessonView} position="absolute" inset="0" zIndex={5} boxShadow="-8px 0 24px rgba(0,0,0,0.08)"
             initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", damping: 38, stiffness: 380 }}>
-            {learn.lessonView === "page" ? <PageView step={step} content={content} onTest={startTest} /> : <HomeworkView step={step} content={content} />}
+            {learn.lessonView === "page" ? <PageView step={step} content={content} onTest={startTest} /> : <HomeworkView step={step} content={content} bookId={book.id} />}
           </MotionBox>
         )}
       </AnimatePresence>

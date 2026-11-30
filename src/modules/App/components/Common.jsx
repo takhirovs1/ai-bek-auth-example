@@ -5,26 +5,30 @@ import Icon, { Img } from "components/Icon";
 import { Chip } from "components/Progress";
 import learn from "store/learn.store";
 
-// Navigatsiya paneli o'ngida: streak va tangalar (faqat ma'lumot).
+// Navigatsiya paneli o'ngida: streak (bosilsa — dialog) va BekCoin (bosilsa — BekCoin sahifasi).
 export const Stats = observer(() => (
   <HStack gap="1.5" pr="2">
-    <Chip emoji="🔥" value={learn.streak} />
-    <Chip img="coin.png" value={learn.coins} />
+    <Box as="button" onClick={() => learn.openStreak(true)} aria-label="Streak" cursor="pointer" _active={{ transform: "scale(0.94)" }} transition="transform 120ms">
+      <Chip emoji="🔥" value={learn.streak} />
+    </Box>
+    <Box as="button" onClick={() => learn.push("bekcoin")} aria-label="BekCoin" cursor="pointer" _active={{ transform: "scale(0.94)" }} transition="transform 120ms">
+      <Chip img="coin.png" value={learn.coins} />
+    </Box>
   </HStack>
 ));
 
 // Mehmon rejimi banneri: nechta bepul imkoniyat qoldi + "Kirish".
 export const GuestBanner = observer(({ kind = "lessons", ...props }) => {
   if (!learn.isGuest) return null;
-  const left = kind === "ai" ? learn.aiLeft : learn.lessonsLeft;
+  const left = learn.aiLeft;
   return (
     <HStack mx="4" p="3" pl="3.5" gap="3" rounded="16px" bg="ab.surface" {...props}>
       <Box w="40px" h="40px" minW="40px" rounded="full" bg="ab.primarySoft" color="ab.primary" display="grid" placeItems="center">
         <Icon name={kind === "ai" ? "star" : "book-opened"} size={22} />
       </Box>
       <Box flex="1" minW="0">
-        <Text fontSize="15px" fontWeight="600">{kind === "ai" ? `${left} ta bepul savol qoldi` : `${left} ta bepul dars qoldi`}</Text>
-        <Text fontSize="13px" color="ab.text2">Mehmon rejimi</Text>
+        <Text fontSize="15px" fontWeight="600">{kind === "ai" ? `${left} ta bepul savol qoldi` : "Darslar ro'yxatdan o'tgach ochiladi"}</Text>
+        <Text fontSize="13px" color="ab.text2">{kind === "ai" ? "Mehmon rejimi" : "Faqat telefon raqam · 7 kun bepul"}</Text>
       </Box>
       <Button size="md" variant="secondary" onClick={() => learn.askLogin("generic")}>Kirish</Button>
     </HStack>

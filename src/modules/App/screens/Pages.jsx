@@ -23,7 +23,7 @@ export const MyDataScreen = observer(() => (
     <Group mx="4">
       <Row title="Ism" value={learn.name || "—"} onClick={() => appStore.showToast("Ismni tahrirlash")} />
       <Row title="Sinf" value={`${learn.grade}-sinf`} onClick={() => appStore.showToast("Sinfni o'zgartirish")} />
-      <Row title="Maktab" value={learn.school?.name || "Tanlanmagan"} onClick={() => learn.openSchools(true)} />
+      <Row title="Maktab" value={learn.school?.name || "Reytingda tanlanadi"} chevron={false} />
     </Group>
     <GroupLabel>Hisob</GroupLabel>
     <Group mx="4">

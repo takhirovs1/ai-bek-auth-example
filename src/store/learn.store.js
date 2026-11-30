@@ -1,8 +1,10 @@
 import { makeAutoObservable } from "mobx";
 import { uid } from "utils";
 
-export const GUEST_LESSON_LIMIT = 3;
 export const GUEST_AI_LIMIT = 3;
+export const DAILY_COIN_LIMIT = 600; // bir kunda yig'iladigan BekCoin chegarasi
+export const HW_REWARD = 20; // uy vazifasi topshirig'i uchun BekCoin (kvotadan)
+export const AI_PENALTY = 0.05; // uy vazifasida AI yordami — −5%
 
 // Ilova holati: mehmon rejimi, tablar va navigatsiya steki, dars sessiyasi, XP / tanga / streak.
 // Demo uchun persist qilinmaydi — iframe qayta yuklansa hammasi boshidan boshlanadi.
@@ -46,6 +48,18 @@ class LearnStore {
   readNotifs = [];
   purchases = [];
 
+  // Uy vazifasi kvotasi (fan bo'yicha, kunlik), natijalar va BekCoin tarixi
+  quota = { math: 150, eng: 150, rus: 150, nat: 150 };
+  hw = {}; // { [stepId]: { ok, firstTry, ai, attempts, book } }
+  tests = {}; // { [stepId]: { correct, total, mistakes, book } }
+  coinLog = { homework: {}, challenge: 0, spent: 0 }; // qayerdan yig'ilgan
+  coinsToday = 0;
+  challengeDone = 0; // bugungi challenge'da to'g'ri javoblar
+  streakSheet = false;
+
+  // Obuna: ro'yxatdan o'tgach 7 kun bepul sinov (ai-bek: subscriptionTrial)
+  sub = { status: "none", daysLeft: 0, plan: null }; // none | trial | active
+
   session = null; // ochiq dars: { key, id, title, content, color }
   login = null; // { reason } — mehmon chegarasi oynasi
   auth = false; // telefon → SMS kod ekrani
@@ -63,7 +77,8 @@ class LearnStore {
   }
 
   get isGuest() { return this.mode === "guest"; }
-  get lessonsLeft() { return Math.max(0, GUEST_LESSON_LIMIT - this.done.length); }
+  get earned() { return Object.values(this.coinLog.homework).reduce((a, b) => a + b, 0) + this.coinLog.challenge; }
+  get homeworkToday() { return Object.values(this.hw).some((h) => h.attempts > 0); }
   get aiLeft() { return Math.max(0, GUEST_AI_LIMIT - this.aiUsed); }
   get level() { return 1 + Math.floor(this.xp / 100); }
 
@@ -135,19 +150,59 @@ class LearnStore {
   buy(item) {
     if (this.coins < item.price) return false;
     this.coins -= item.price;
+    this.coinLog.spent += item.price;
     this.purchases.push({ ...item, at: "Bugun" });
     return true;
   }
 
+  // Ro'yxatdan o'tmagan — barcha darslar yopiq; o'tgan — hammasi ochiq.
   openLesson(step) {
-    if (this.isGuest && !step.free) return this.askLogin("locked");
-    if (this.isGuest && !this.isDone(step.id) && this.lessonsLeft === 0) return this.askLogin("lessons");
+    if (this.isGuest) return this.askLogin("locked");
     this.lessonId = step.id;
     this.lessonView = null;
     return true;
   }
 
   addCoins(n) { this.coins += n; }
+
+  earnCoins(n, source, bookId) {
+    const amount = Math.max(0, Math.min(n, DAILY_COIN_LIMIT - this.coinsToday));
+    this.coins += amount;
+    this.coinsToday += amount;
+    if (source === "homework") this.coinLog.homework[bookId] = (this.coinLog.homework[bookId] || 0) + amount;
+    else this.coinLog.challenge += amount;
+    return amount;
+  }
+
+  // Uy vazifasi: AI yordami −5% (mukofot va kvotadan), to'g'ri javob — kvotadan BekCoin + XP.
+  useHomeworkAi(stepId, bookId) {
+    const h = this.hw[stepId] || { attempts: 0, book: bookId };
+    if (h.ai) return;
+    this.hw[stepId] = { ...h, ai: true, book: bookId };
+    this.quota[bookId] = Math.round(this.quota[bookId] * (1 - AI_PENALTY));
+  }
+
+  submitHomework(stepId, bookId, ok) {
+    const h = this.hw[stepId] || { attempts: 0, book: bookId };
+    const attempts = h.attempts + 1;
+    if (!ok) {
+      this.hw[stepId] = { ...h, attempts, book: bookId };
+      return 0;
+    }
+    if (h.ok) return 0;
+    const reward = Math.min(this.quota[bookId], Math.round(HW_REWARD * (h.ai ? 1 - AI_PENALTY : 1)));
+    this.quota[bookId] -= reward;
+    this.hw[stepId] = { ...h, ok: true, attempts, firstTry: attempts === 1, book: bookId };
+    this.markPart(stepId, "homework");
+    this.xp += 10;
+    if (this.streak === 0) this.streak = 1;
+    return this.earnCoins(reward, "homework", bookId);
+  }
+
+  openStreak(v = true) { this.streakSheet = v; }
+
+  // Obuna (mockup): to'lovdan keyin faollashadi.
+  activatePlan(plan) { this.sub = { status: "active", daysLeft: plan.months * 30, plan }; }
 
   closeLesson() { this.lessonId = null; this.lessonView = null; }
   setLessonView(v) { this.lessonView = v; }
@@ -159,25 +214,28 @@ class LearnStore {
   closeBook() { this.bookId = null; }
 
   startSession(s) {
-    if (this.isGuest && !s.free) return this.askLogin("locked");
-    if (this.isGuest && !this.isDone(s.id) && this.lessonsLeft === 0) return this.askLogin("lessons");
+    if (this.isGuest) return this.askLogin(s.kind === "challenge" ? "challenge" : "locked");
     this.session = { ...s, key: uid("s") };
     return true;
   }
 
   closeSession() { this.session = null; }
 
-  // Natija ekranidan keyin: mukofot, streak. Mehmon 3-darsni tugatsa — kirish taklifi.
-  finishSession({ xp, coins }) {
-    const id = this.session?.id;
-    const first = id && !this.isDone(id);
-    if (first) this.done.push(id);
-    if (id) this.markPart(id, "test");
-    this.xp += xp;
-    this.coins += coins;
+  // Natija ekranidan keyin. Testda XP va tanga berilmaydi — faqat natija (tahlil uchun).
+  // Kunlik challenge — har to'g'ri javob uchun BekCoin.
+  finishSession({ correct, total, mistakes }) {
+    const s = this.session;
+    if (!s) return;
+    if (s.kind === "challenge") {
+      this.challengeDone = correct;
+      this.earnCoins(correct * 10, "challenge");
+    } else {
+      if (!this.isDone(s.id)) this.done.push(s.id);
+      this.markPart(s.id, "test");
+      this.tests[s.id] = { correct, total, mistakes, book: s.bookId };
+    }
     if (this.streak === 0) this.streak = 1;
     this.session = null;
-    if (this.isGuest && first && this.lessonsLeft === 0) setTimeout(() => this.askLogin("lessons"), 600);
   }
 
   canAskAi() {
@@ -228,17 +286,19 @@ class LearnStore {
   // Telefon + SMS koddan keyin. Mehmonda yig'ilgan progress saqlanadi; ism va maktab — keyin, ixtiyoriy.
   signIn(phone) {
     this.mode = "user";
+    this.sub = { status: "trial", daysLeft: 7, plan: null };
     this.phone = phone;
     this.auth = false;
     this.login = null;
     if (this.streak === 0) this.streak = 1;
-    this.coins += 50;
   }
 
   reset() {
     Object.assign(this, {
       stage: "splash", mode: "guest", phone: "", name: "", grade: 5, tab: "home", aiOpen: false, bookId: null, stack: [], viewGrade: null, chatId: null, aiDrawer: false, liveVoice: false, readNotifs: [], purchases: [], lessonId: null, lessonView: null, parts: {}, xp: 0, coins: 0, streak: 0, done: [], aiUsed: 0, chat: [],
       session: null, login: null, auth: false, schoolSheet: false, school: null, micAsked: false, micOn: false,
+      quota: { math: 150, eng: 150, rus: 150, nat: 150 }, hw: {}, tests: {}, coinLog: { homework: {}, challenge: 0, spent: 0 }, coinsToday: 0,
+      challengeDone: 0, streakSheet: false, sub: { status: "none", daysLeft: 0, plan: null },
     });
   }
 }

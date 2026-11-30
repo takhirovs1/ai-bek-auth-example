@@ -4,10 +4,11 @@ import { useState } from "react";
 import { IoLockClosed } from "react-icons/io5";
 import Icon, { Img } from "components/Icon";
 import Sheet from "components/Sheet";
-import { Section } from "components/List";
-import { Badge, Bar, Ring } from "components/Progress";
+import { Group, Section } from "components/List";
+import { Bar, Ring } from "components/Progress";
 import Screen from "components/Screen";
 import learn from "store/learn.store";
+import { subjectScore } from "../data/analytics";
 import { BOOKS, stepsOf } from "../data/course";
 import { BookArt, GuestBanner, Stats } from "../components/Common";
 
@@ -41,7 +42,6 @@ const BookRow = observer(({ book, grade }) => {
   const steps = stepsOf(book);
   const p = progressOf(book);
   const next = nextStep(book);
-  const free = learn.isGuest && steps.some((s) => s.free && !learn.isDone(s.id));
   return (
     <HStack as="button" onClick={() => learn.openBook(book.id)} w="full" p="3.5" gap="3.5" rounded="22px" bg="ab.surface" textAlign="left" cursor="pointer"
       boxShadow="0 1px 2px rgba(16,24,40,0.05)" _active={{ transform: "scale(0.98)" }} transition="transform 120ms">
@@ -49,10 +49,10 @@ const BookRow = observer(({ book, grade }) => {
       <Box flex="1" minW="0">
         <HStack gap="2">
           <Text fontSize="17px" fontWeight="700">{book.title}</Text>
-          {free && <Badge tone="success">Bepul dars</Badge>}
+          {learn.isGuest && <Box color="ab.text3"><IoLockClosed size={14} /></Box>}
         </HStack>
         <Text fontSize="14px" color="ab.text2" truncate>{next ? next.title : "Hammasi o'tildi 🎉"}</Text>
-        <Text fontSize="12.5px" color="ab.text3">{grade}-sinf · {steps.length} ta qadam</Text>
+        <Text fontSize="12.5px" color="ab.text3">{grade}-sinf · {steps.length} ta dars</Text>
       </Box>
       <Ring value={p} size={52} color={book.color}>
         <Text fontSize="12.5px" fontWeight="700">{Math.round(p * 100)}%</Text>
@@ -95,7 +95,7 @@ const GradePicker = observer(() => {
 
 const Home = observer(() => {
   const view = learn.viewGrade || learn.grade;
-  const resume = BOOKS.map((b) => ({ b, s: nextStep(b) })).find(({ b, s }) => s && (!learn.isGuest || s.free));
+  const resume = learn.isGuest ? null : BOOKS.map((b) => ({ b, s: nextStep(b) })).find(({ s }) => s);
   return (
     <Screen title="" large={false} right={<Stats />}
       header={(
@@ -112,7 +112,8 @@ const Home = observer(() => {
       </Box>
 
       <HStack px="4" mt="3" gap="2.5">
-        <VStack flex="1.2" align="flex-start" gap="0" p="4" rounded="22px" color="white" bg="ab.warning" bgImage="linear-gradient(150deg, #FDB022 0%, #F79009 100%)">
+        <VStack as="button" onClick={() => learn.openStreak(true)} textAlign="left" cursor="pointer" _active={{ transform: "scale(0.97)" }} transition="transform 120ms"
+          flex="1.2" align="flex-start" gap="0" p="4" rounded="22px" color="white" bg="ab.warning" bgImage="linear-gradient(150deg, #FDB022 0%, #F79009 100%)">
           <Text fontSize="13px" fontWeight="600" opacity={0.9}>Streak</Text>
           <HStack gap="1.5" mt="1"><Text fontSize="28px" lineHeight="1">🔥</Text><Text fontSize="28px" fontWeight="800">{learn.streak}</Text></HStack>
           <Text fontSize="12.5px" opacity={0.9}>kun ketma-ket</Text>
@@ -122,10 +123,11 @@ const Home = observer(() => {
           <Text mt="1" fontSize="22px" fontWeight="800">{learn.xp}</Text>
           <Text fontSize="12.5px" color="ab.text2">XP</Text>
         </VStack>
-        <VStack flex="1" align="flex-start" gap="0" p="4" rounded="22px" bg="ab.surface">
+        <VStack as="button" onClick={() => learn.push("bekcoin")} textAlign="left" cursor="pointer" _active={{ transform: "scale(0.97)" }} transition="transform 120ms"
+          flex="1" align="flex-start" gap="0" p="4" rounded="22px" bg="ab.surface">
           <Img src="coin.png" size={26} />
           <Text mt="1" fontSize="22px" fontWeight="800">{learn.coins}</Text>
-          <Text fontSize="12.5px" color="ab.text2">Tanga</Text>
+          <Text fontSize="12.5px" color="ab.text2">BekCoin</Text>
         </VStack>
       </HStack>
 
@@ -152,6 +154,28 @@ const Home = observer(() => {
         <VStack align="stretch" gap="2.5">
           {BOOKS.map((b) => <BookRow key={b.id} book={b} grade={view} />)}
         </VStack>
+      </Section>
+
+      {/* Fanlar bo'yicha tahlil — test va uy vazifasi natijalari */}
+      <Section title="Fanlar bo'yicha tahlil" action={
+        <HStack as="button" onClick={() => learn.push("analysis")} h="36px" pl="2" gap="0.5" color="ab.primary" fontSize="15px" fontWeight="600" cursor="pointer">
+          Hammasi <Icon name="chevron-right" size={16} />
+        </HStack>
+      }>
+        <Group>
+          {[...BOOKS].sort((a, b) => subjectScore(b) - subjectScore(a)).map((b, i) => {
+            const v = subjectScore(b);
+            return (
+              <HStack as="button" key={b.id} onClick={() => learn.push("subject", { id: b.id })} w="full" minH="56px" px="4" gap="3" textAlign="left" cursor="pointer"
+                _active={{ bg: "ab.surface2" }}>
+                {i === 0 && v > 0 ? <Img src="culer.png" size={24} /> : <Box w="24px" />}
+                <Text flex="1" fontSize="17px" fontWeight={i === 0 && v > 0 ? "600" : "400"}>{b.title}</Text>
+                <Text fontSize="15px" fontWeight="600" color={v ? "ab.text" : "ab.text3"}>{Math.round(v * 100)}%</Text>
+                <Icon name="chevron-right" size={16} color="ab.text3" />
+              </HStack>
+            );
+          })}
+        </Group>
       </Section>
     </Screen>
   );

@@ -46,7 +46,7 @@ const Auth = observer(() => {
   const verify = useVerifyOtpMutation({
     onSuccess: (u) => {
       learn.signIn(u.phone);
-      appStore.showToast("Xush kelibsiz! +50 tanga");
+      appStore.showToast("Xush kelibsiz! Barcha darslar ochildi");
     },
     onError: () => setCode(""),
   });

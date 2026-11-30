@@ -1,14 +1,13 @@
 import { Box, HStack, Text, VStack } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { observer } from "mobx-react-lite";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IoCheckmarkCircle, IoCloseCircle } from "react-icons/io5";
 import Button from "components/Button";
 import Icon, { Img } from "components/Icon";
 import { Bar } from "components/Progress";
-import learn, { GUEST_LESSON_LIMIT } from "store/learn.store";
+import learn from "store/learn.store";
 import { speak } from "utils/tts";
-import AiHint, { hintFor } from "./AiHint";
 
 const MotionBox = motion.create(Box);
 
@@ -82,39 +81,44 @@ const Speak = ({ text, lang = "en" }) => (
   </Box>
 );
 
-// Natija: mascot, 3 ta ko'rsatkich, bitta asosiy tugma.
-const Result = ({ reward, accuracy, guestCount, onDone }) => (
-  <VStack h="full" px="5" pt="calc(var(--sat) + 32px)" pb="calc(var(--sab) + 16px)" gap="0">
-    <MotionBox flex="1" display="flex" flexDirection="column" alignItems="center" justifyContent="center"
-      initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", damping: 15 }}>
-      <Box w="220px" h="220px" rounded="full" bg="ab.primarySoft" display="grid" placeItems="center">
-        <Img src="homework_success.webp" size={200} css={{ animation: "float-y 3.5s var(--ease-steady) infinite" }} />
-      </Box>
-      <Text mt="5" fontSize="28px" fontWeight="700" letterSpacing="-0.4px">Barakalla! 🎉</Text>
-      <Text mt="1" fontSize="17px" color="ab.text2">Test muvaffaqiyatli tugadi</Text>
-    </MotionBox>
-    <HStack w="full" gap="2.5" mb="4">
-      {[
-        { t: "XP", v: `+${reward.xp}`, i: "bolt_big.png" },
-        { t: "Tanga", v: `+${reward.coins}`, i: "coin.png" },
-        { t: "Aniqlik", v: `${accuracy}%`, i: null },
-      ].map((s) => (
-        <VStack key={s.t} flex="1" py="3.5" gap="1" rounded="16px" bg="ab.surface">
-          <HStack gap="1.5">{s.i ? <Img src={s.i} size={20} /> : <Box color="ab.success"><IoCheckmarkCircle size={20} /></Box>}
-            <Text fontSize="20px" fontWeight="700">{s.v}</Text></HStack>
-          <Text fontSize="13px" color="ab.text2">{s.t}</Text>
-        </VStack>
-      ))}
-    </HStack>
-    {guestCount != null && <Text mb="3" fontSize="15px" color="ab.text2">Bepul darslar: {guestCount} / {GUEST_LESSON_LIMIT}</Text>}
-    <Button onClick={onDone}>Davom etish</Button>
-  </VStack>
-);
+// Natija: mascot va ko'rsatkichlar. Testda XP va tanga yo'q — faqat natija (Fanlar bo'yicha tahlilga yoziladi).
+// Kunlik challenge — har to'g'ri javob uchun BekCoin.
+const Result = ({ challenge, correct, total, accuracy, onDone }) => {
+  const tiles = challenge
+    ? [{ t: "BekCoin", v: `+${correct * 10}`, i: "coin.png" }, { t: "To'g'ri", v: `${correct}/${total}` }, { t: "Aniqlik", v: `${accuracy}%` }]
+    : [{ t: "To'g'ri", v: `${correct}/${total}` }, { t: "Xatolar", v: `${total - correct}` }, { t: "Aniqlik", v: `${accuracy}%` }];
+  return (
+    <VStack h="full" px="5" pt="calc(var(--sat) + 32px)" pb="calc(var(--sab) + 16px)" gap="0">
+      <MotionBox flex="1" display="flex" flexDirection="column" alignItems="center" justifyContent="center"
+        initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", damping: 15 }}>
+        <Box w="220px" h="220px" rounded="full" bg="ab.primarySoft" display="grid" placeItems="center">
+          <Img src={accuracy >= 50 ? "homework_success.webp" : "ai_bek_sad.png"} size={200} css={{ animation: "float-y 3.5s var(--ease-steady) infinite" }} />
+        </Box>
+        <Text mt="5" fontSize="28px" fontWeight="700" letterSpacing="-0.4px">{accuracy >= 50 ? "Barakalla! 🎉" : "Yana urinib ko'r!"}</Text>
+        <Text mt="1" fontSize="17px" color="ab.text2" textAlign="center">
+          {challenge ? "Kunlik challenge tugadi" : "Test tugadi · natija «Fanlar bo'yicha tahlil»da"}
+        </Text>
+      </MotionBox>
+      <HStack w="full" gap="2.5" mb="4">
+        {tiles.map((s) => (
+          <VStack key={s.t} flex="1" py="3.5" gap="1" rounded="16px" bg="ab.surface">
+            <HStack gap="1.5">{s.i ? <Img src={s.i} size={20} /> : null}<Text fontSize="20px" fontWeight="700">{s.v}</Text></HStack>
+            <Text fontSize="13px" color="ab.text2">{s.t}</Text>
+          </VStack>
+        ))}
+      </HStack>
+      <Button onClick={onDone}>Davom etish</Button>
+    </VStack>
+  );
+};
 
-// Dars sessiyasi: tushuntirish slaydlari → test (xato savol oxirida qaytadi) → natija.
+const QUESTION_TIME = 90; // challenge: har savolga 1:30
+
+// Test / kunlik challenge sessiyasi. Testda AI yordami yo'q.
+// Test: xato savol oxirida qaytadi. Challenge: vaqtli, har savol bir marta.
 const Session = observer(({ session }) => {
-  const { theory = [], questions } = session.content;
-  const [slide, setSlide] = useState(0);
+  const challenge = session.kind === "challenge";
+  const { questions } = session.content;
   const [queue, setQueue] = useState(() => questions.map((q, i) => ({ ...q, k: i })));
   const [pos, setPos] = useState(0);
   const [value, setValue] = useState(null);
@@ -122,23 +126,22 @@ const Session = observer(({ session }) => {
   const [solved, setSolved] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [left, setLeft] = useState(QUESTION_TIME);
 
-  const inTheory = slide < theory.length;
-  const total = theory.length + questions.length;
-  const progress = (Math.min(slide, theory.length) + solved) / total;
+  const total = questions.length;
   const q = queue[pos];
   const ready = q && (q.type === "words" ? (value || []).length > 0 : value != null);
-  const reward = { xp: 10 + questions.length * 2, coins: 5 + questions.length };
-  const accuracy = Math.round((questions.length / (questions.length + mistakes)) * 100);
-  const guestCount = learn.isGuest ? Math.min(GUEST_LESSON_LIMIT, learn.done.length + (learn.isDone(session.id) ? 0 : 1)) : null;
+  const correct = challenge ? solved : Math.max(0, total - mistakes);
+  const accuracy = Math.round((correct / total) * 100);
+  const progress = challenge ? pos / total : solved / total;
 
-  const check = () => {
-    const ok = isCorrect(q, value);
+  const check = (timeout) => {
+    const ok = !timeout && isCorrect(q, value);
     setChecked(ok ? "ok" : "bad");
-    if (ok) setSolved((s) => s + 1);
+    if (ok) setSolved((n) => n + 1);
     else {
       setMistakes((m) => m + 1);
-      setQueue((qs) => [...qs, { ...q, k: `${q.k}r${qs.length}` }]);
+      if (!challenge) setQueue((qs) => [...qs, { ...q, k: `${q.k}r${qs.length}` }]);
     }
   };
   const next = () => {
@@ -146,13 +149,24 @@ const Session = observer(({ session }) => {
     setPos((p) => p + 1);
     setValue(null);
     setChecked(null);
+    setLeft(QUESTION_TIME);
+    return null;
   };
+
+  // Challenge taymeri: vaqt tugasa — javob xato hisoblanadi.
+  useEffect(() => {
+    if (!challenge || checked || finished) return undefined;
+    if (left <= 0) { check(true); return undefined; }
+    const t = setTimeout(() => setLeft((x) => x - 1), 1000);
+    return () => clearTimeout(t);
+  }, [challenge, checked, finished, left]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <MotionBox position="absolute" inset="0" zIndex={200} bg="ab.bg" color="ab.text" display="flex" flexDirection="column"
       initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 36, stiffness: 340 }}>
       {finished ? (
-        <Result reward={reward} accuracy={accuracy} guestCount={guestCount} onDone={() => learn.finishSession(reward)} />
+        <Result challenge={challenge} correct={correct} total={total} accuracy={accuracy}
+          onDone={() => learn.finishSession({ correct, total, mistakes })} />
       ) : (
         <>
           <HStack px="2" pt="calc(var(--sat) + 4px)" h="calc(var(--sat) + 52px)" gap="2">
@@ -160,33 +174,19 @@ const Session = observer(({ session }) => {
               <Icon name="x-outline" size={24} />
             </Box>
             <Bar flex="1" h={12} value={progress} color="ab.success" track="ab.surface2" />
-            <Box w="44px" />
+            {challenge ? (
+              <Text w="56px" textAlign="right" pr="2" fontSize="17px" fontWeight="700" color={left <= 15 ? "ab.error" : "ab.primary"}>
+                {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+              </Text>
+            ) : <Box w="44px" />}
           </HStack>
 
           <Box flex="1" minH="0" overflowY="auto" className="no-scrollbar" px="5" pt="3" pb="4">
             <AnimatePresence mode="wait">
-              {inTheory ? (
-                <MotionBox key={`t${slide}`} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} transition={{ duration: 0.2 }}>
-                  <Text fontSize="13px" fontWeight="600" color="ab.primary" textTransform="uppercase" letterSpacing="0.4px">Dars · {slide + 1}/{theory.length}</Text>
-                  <Text mt="1" fontSize="28px" fontWeight="700" letterSpacing="-0.4px">{theory[slide].title}</Text>
-                  <Box mt="4" rounded="24px" bg="ab.surface" p="5">
-                    <Box h="160px" rounded="18px" bg="ab.primarySoft" display="grid" placeItems="center" mb="4">
-                      {theory[slide].img ? <Img src={theory[slide].img} size={140} /> : <Text fontSize="64px">{theory[slide].emoji}</Text>}
-                    </Box>
-                    <HStack align="flex-start" gap="3">
-                      <Text flex="1" fontSize="19px" lineHeight="1.45">{theory[slide].text}</Text>
-                      {theory[slide].say && <Speak text={theory[slide].say} lang={theory[slide].lang} />}
-                    </HStack>
-                  </Box>
-                  <HStack mt="4" gap="3" p="3" rounded="16px" bg="ab.skyBg">
-                    <Box w="36px" h="36px" minW="36px" rounded="full" bg="ab.primary" color="white" display="grid" placeItems="center"><Icon name="star" size={20} /></Box>
-                    <Text fontSize="15px" color="ab.text2">Tushunmasang, AI-Bek'dan so'ra — u oddiy qilib tushuntiradi.</Text>
-                  </HStack>
-                </MotionBox>
-              ) : (
+              {(
                 <MotionBox key={q.k} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} transition={{ duration: 0.2 }}>
                   <Text fontSize="13px" fontWeight="600" color={String(q.k).includes("r") ? "ab.warning" : "ab.primary"} textTransform="uppercase" letterSpacing="0.4px">
-                    {String(q.k).includes("r") ? "Xatoni tuzatamiz" : `Test · ${Math.min(solved + 1, questions.length)}/${questions.length}`}
+                    {String(q.k).includes("r") ? "Xatoni tuzatamiz" : challenge ? `Kunlik challenge · ${pos + 1}/${total}` : `Test · ${Math.min(solved + 1, total)}/${total}`}
                   </Text>
                   <HStack mt="1" mb="5" align="flex-start" gap="3">
                     <Text flex="1" fontSize="24px" fontWeight="700" lineHeight="1.25" letterSpacing="-0.3px">{q.prompt}</Text>
@@ -196,7 +196,6 @@ const Session = observer(({ session }) => {
                   {q.type === "choice" && <Choice q={q} value={value} onPick={setValue} locked={!!checked} />}
                   {q.type === "grid" && <Grid q={q} value={value} onPick={setValue} locked={!!checked} />}
                   {q.type === "words" && <Words q={q} value={value} onPick={setValue} locked={!!checked} />}
-                  {checked !== "ok" && <Box mt="5"><AiHint question={q.prompt} hint={hintFor(q)} /></Box>}
                 </MotionBox>
               )}
             </AnimatePresence>
@@ -213,12 +212,10 @@ const Session = observer(({ session }) => {
                 {checked === "bad" && <Text mt="0.5" ml="34px" fontSize="17px" fontWeight="600" color="ab.errorText">{answerLabel(q)}</Text>}
               </MotionBox>
             )}
-            {inTheory ? (
-              <Button onClick={() => setSlide((s) => s + 1)}>{slide + 1 < theory.length ? "Keyingisi" : "Testni boshlash"}</Button>
-            ) : checked ? (
+            {checked ? (
               <Button variant={checked === "ok" ? "success" : "danger"} onClick={next}>Davom etish</Button>
             ) : (
-              <Button disabled={!ready} onClick={check}>Tekshirish</Button>
+              <Button disabled={!ready} onClick={() => check(false)}>Tekshirish</Button>
             )}
           </Box>
         </>

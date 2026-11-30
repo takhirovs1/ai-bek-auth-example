@@ -57,8 +57,9 @@ const Rating = observer(() => {
   return (
     <Screen title="Reyting"
       right={(
-        <Button size="sm" variant="secondary" onClick={() => learn.openSchools(true)} mr="2">
-          <Icon name="school" size={16} /> {learn.school?.name || "Maktab"}
+        // Maktab bir marta tanlanadi va keyin o'zgartirilmaydi.
+        <Button size="sm" variant="secondary" disabled={!!learn.school} onClick={() => learn.openSchools(true)} mr="2">
+          <Icon name="school" size={16} /> {learn.school?.name || "Maktabni tanlash"}
         </Button>
       )}
       footer={learn.isGuest && <Button onClick={() => learn.askLogin("rating")}>Reytingga qo'shilish · {myPlace}-o'rin</Button>}>

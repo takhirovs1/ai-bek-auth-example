@@ -118,10 +118,10 @@ const Drawer = observer(() => {
 // ---------- "+" menyusi (Grok uslubidagi shisha popover) ----------
 const ATTACH = [
   { id: "camera", icon: "camera", label: "Kamera", emoji: "📷" },
-  { id: "photo", icon: "image-03", label: "Rasm yoki video", emoji: "🖼️" },
-  { id: "file", icon: "file", label: "Fayllar", emoji: "📄" },
-  { id: "page", icon: "book-opened", label: "Darslik sahifasi", emoji: "📖", divider: true },
-  { id: "hw", icon: "pencil-outline", label: "Uy vazifasi", emoji: "✏️" },
+  { id: "photo", icon: "image-03", label: "Rasm", emoji: "🖼️" },
+  { id: "file", icon: "file", label: "Fayl", emoji: "📄" },
+  { id: "page", icon: "book-opened", label: "Sahifa", emoji: "📖", divider: true },
+  { id: "hw", icon: "pencil-outline", label: "Vazifa", emoji: "✏️" },
 ];
 
 const AttachMenu = ({ open, onPick, onClose }) => (
@@ -129,7 +129,7 @@ const AttachMenu = ({ open, onPick, onClose }) => (
     {open && (
       <>
         <Box key="shade" position="absolute" inset="0" zIndex={25} onClick={onClose} />
-        <MotionBox key="menu" position="absolute" left="3" bottom="calc(var(--sab) + 80px)" zIndex={30} w="250px" p="2" rounded="28px" className="liquid"
+        <MotionBox key="menu" position="absolute" left="3" bottom="calc(var(--sab) + 80px)" zIndex={30} w="200px" p="2" rounded="28px" className="liquid"
           transformOrigin="bottom left" initial={{ opacity: 0, scale: 0.85, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 8 }}
           transition={{ type: "spring", damping: 26, stiffness: 380 }}>
           {ATTACH.map((a) => (

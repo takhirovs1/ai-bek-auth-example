@@ -14,14 +14,13 @@ const DEVICES = {
 };
 
 const STEPS = [
-  "Splash → ism → sinf → darrov mehmon rejimi (rol, til, maktab so'ralmaydi)",
-  "Faqat bitta native oyna (bildirishnoma). Mikrofon — AI'da birinchi bosilganda",
-  "Bosh sahifa: davom etish kartasi, streak, darsliklar ro'yxati",
-  "Darslik ichi — ai-bek o'quv yo'li; har dars: kitobdan ko'rish → test → uy vazifasi",
-  "Mehmon: 3 ta bepul dars va AI'ga 3 ta savol, keyin telefon → SMS kod",
-  "AI-Bek to'liq ekranda: chatlar tarixi, «+» biriktirish, jonli ovozli suhbat (demo)",
-  "Profil bo'limlari, til / mavzu / chat sozlamalari, bildirishnomalar va BekCoin do'koni",
-  "iOS 26 Liquid Glass tab bar, qotib turuvchi navigatsiya, amallar pastda",
+  "Splash → ism → sinf → mehmon rejimi (rol, til so'ralmaydi)",
+  "Mehmon: darslar yopiq; telefon + SMS kod bilan kirgach hammasi ochiladi (7 kun bepul)",
+  "Darslik → darslar ro'yxati → dars: kitob, test, uy vazifasi",
+  "Test: AI yo'q, XP/BekCoin yo'q — natija «Fanlar bo'yicha tahlil»da",
+  "Uy vazifasi: fan kvotasi, AI yordami −5% shtraf bilan",
+  "Kunlik challenge: uy vazifasidan keyin ochiladi, taymerli, BekCoin beradi",
+  "Profil: obuna (faqat o'zi uchun, Payme/Click/Uzum), yutuqlar, BekCoin",
 ];
 
 const COMPARE = [

@@ -17,10 +17,11 @@ export const hintFor = (q) => {
   return "Variantlarni birma-bir tekshir: qaysi biri savol shartiga to'liq mos keladi? Avval aniq noto'g'rilarini chiqarib tashla.";
 };
 
-// "AI-Bek'dan maslahat" — mehmon uchun AI chegarasi hisobga olinadi. Pastda "Chatda davom ettirish".
-const AiHint = observer(({ question, hint, compact }) => {
-  const [state, setState] = useState("idle"); // idle | typing | shown
-  useEffect(() => setState("idle"), [question]);
+// Uy vazifasidagi AI-Bek maslahati (testda AI yo'q). `used` — maslahat olingan, karta darrov ochiq.
+// Pastda "Chatda davom ettirish".
+const AiHint = observer(({ question, hint, compact, used, label = "AI-Bek'dan maslahat" }) => {
+  const [state, setState] = useState(used ? "shown" : "idle"); // idle | typing | shown
+  useEffect(() => setState(used ? "shown" : "idle"), [question]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const open = () => {
     if (!learn.canAskAi()) return;
@@ -35,7 +36,7 @@ const AiHint = observer(({ question, hint, compact }) => {
         <MotionBox key="btn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <HStack as="button" onClick={open} h="44px" px="3.5" gap="2" rounded="full" bg="ab.primarySoft" color="ab.primary" fontSize="15px" fontWeight="600" cursor="pointer"
             _active={{ opacity: 0.8 }} mx={compact ? 0 : "auto"} w="fit-content">
-            <Icon name="star" size={18} /> Topolmayapsizmi? AI-Bek'dan maslahat
+            <Icon name="star" size={18} /> {label}
           </HStack>
         </MotionBox>
       ) : (

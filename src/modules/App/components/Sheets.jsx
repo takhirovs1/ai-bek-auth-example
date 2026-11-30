@@ -10,15 +10,15 @@ import learn from "store/learn.store";
 import { SCHOOLS } from "../data/course";
 
 const COPY = {
-  lessons: { img: "ai_bek_good.webp", title: "3 ta bepul dars tugadi!", sub: "Zo'r boshlading. Davom etish uchun telefon raqamingni kirit." },
+  lessons: { img: "ai_bek_good.webp", title: "Darslarni ochamiz!", sub: "Telefon raqam bilan ro'yxatdan o'ting — barcha darslar ochiladi, 7 kun bepul." },
   ai: { img: "child_hello.webp", title: "Bepul savollar tugadi", sub: "AI-Bek bilan cheksiz gaplashish uchun kiring." },
-  locked: { img: "child_hello.webp", title: "Bu qadam hisob bilan ochiladi", sub: "Mehmon rejimida har darslikdan 1 ta dars bepul." },
+  locked: { img: "child_hello.webp", title: "Darslar yopiq", sub: "Ro'yxatdan o'tsangiz, barcha darsliklar va darslar darhol ochiladi. 7 kun bepul." },
   challenge: { img: "ai_bek_good.webp", title: "Kunlik challenge", sub: "Tanga yig'ish va reytingda qatnashish uchun kiring." },
   homework: { img: "child_hello.webp", title: "Uy vazifalari", sub: "Ustoz bergan vazifalar kirgandan keyin shu yerda chiqadi." },
   rating: { img: "ai_bek_good.webp", title: "Reytingda joyingni saqla", sub: "Natijang sinfdoshlaring orasida ko'rinishi uchun kiring." },
   generic: { img: "child_hello.webp", title: "AI-Bek'ga kirish", sub: "Faqat telefon raqam va SMS kod. Boshqa hech narsa so'ralmaydi." },
 };
-const PERKS = ["Barcha darslar va testlar", "AI-Bek bilan cheksiz suhbat", "Reyting, tangalar va sovg'alar", "Hozirgi progressing saqlanadi"];
+const PERKS = ["Barcha darslar: kitob, test va uy vazifasi", "AI-Bek bilan cheksiz suhbat", "Reyting, tangalar va sovg'alar", "Hozirgi progressing saqlanadi"];
 
 // Mehmon chegarasiga yetganda: nima uchun kirish kerak + bitta asosiy tugma (pastda).
 export const LoginSheet = observer(() => {

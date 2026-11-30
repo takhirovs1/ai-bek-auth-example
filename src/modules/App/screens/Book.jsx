@@ -1,87 +1,74 @@
 import { Box, HStack, Text, VStack } from "@chakra-ui/react";
-import { motion } from "framer-motion";
 import { observer } from "mobx-react-lite";
-import { IoLockClosed } from "react-icons/io5";
+import { IoCheckmark, IoLockClosed } from "react-icons/io5";
 import Button from "components/Button";
-import { Img } from "components/Icon";
-import { Bar } from "components/Progress";
+import Icon, { Img } from "components/Icon";
+import { Badge, Bar } from "components/Progress";
 import Screen from "components/Screen";
-import useIsDark from "hooks/useIsDark";
-import appStore from "store/app.store";
 import learn from "store/learn.store";
-import { bookById, stepsOf, testOf } from "../data/course";
+import { bookById, stepsOf } from "../data/course";
 import { BookArt } from "../components/Common";
 
-const MotionBox = motion.create(Box);
-const KIND = { lesson: { label: "Dars", e: "📖" }, test: { label: "Test", e: "🏆" } };
-const OFFSETS = [0, 64, 88, 64, 0, -64, -88, -64]; // ilon izi
+const PARTS = [
+  { key: "page", icon: "book-opened", label: "Kitob" },
+  { key: "test", icon: "check", label: "Test" },
+  { key: "homework", icon: "pencil-outline", label: "Vazifa" },
+];
 
-const stateOf = (s, steps) => {
-  if (learn.isDone(s.id)) return "done";
-  if (learn.isGuest) return s.free ? "current" : "locked";
-  return steps.find((x) => !learn.isDone(x.id))?.id === s.id ? "current" : "locked";
-};
-
-// Qadam — ai-bek "lesson road" plitkasi (assets/icons/lesson_screen_icon_*): o'tilgan — ko'k, joriy — katta ko'k, yopiq — kulrang.
-const Node = observer(({ s, i, state, onTap }) => {
-  const big = state === "current";
-  const dark = useIsDark();
-  const tile = state === "locked" ? "grey" : "blue";
-  const suffix = tile === "grey" && dark ? "_dark" : "";
-  const x = OFFSETS[i % OFFSETS.length];
+// Dars qatori: tartib raqami, nomi, 3 qism holati. Ro'yxatdan o'tmagan — qulf.
+const LessonRow = observer(({ s, n, next, color, onTap }) => {
+  const locked = learn.isGuest;
+  const done = learn.isDone(s.id) && learn.part(s.id, "homework");
   return (
-    <VStack gap="1" position="relative" style={{ transform: `translateX(${x}px)` }} pt={big ? "34px" : "0"}>
-      {big && (
-        <MotionBox position="absolute" top="-4px" zIndex={3} px="3.5" py="1.5" rounded="12px" bg="ab.surface" color="ab.primary" fontWeight="700" fontSize="14px"
-          whiteSpace="nowrap" boxShadow="0 6px 16px rgba(16,24,40,0.12)" animate={{ y: [0, -5, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}>
-          {learn.isGuest && s.free ? "Bepul · Boshlash" : "Boshlash"}
-          <Box position="absolute" bottom="-5px" left="50%" ml="-5px" w="10px" h="10px" bg="ab.surface" transform="rotate(45deg)" />
-        </MotionBox>
-      )}
-      <Box as="button" onClick={() => onTap(s, state)} aria-label={s.title} position="relative" w={big ? "108px" : "84px"} h={big ? "110px" : "56px"}
-        cursor="pointer" _active={{ transform: "translateY(4px) scale(0.97)" }} transition="transform 100ms">
-        <Box as="img" src={`/aibek/icons/lesson_screen_icon_${tile}_${big ? "big" : "small"}${suffix}.svg`} alt="" w="full" h="full" draggable={false} />
-        <Box position="absolute" left="0" right="0" top={big ? "14px" : "-14px"} display="grid" placeItems="center" pointerEvents="none">
-          <Box w={big ? "52px" : "40px"} h={big ? "52px" : "40px"} rounded="full" bg={state === "locked" ? "ab.surface2" : "white"} display="grid" placeItems="center"
-            boxShadow="0 4px 10px rgba(16,24,40,0.15)" fontSize={big ? "28px" : "20px"} color="ab.text3"
-            css={big ? { animation: "bob 2.4s var(--ease-steady) infinite" } : undefined}>
-            {state === "locked" ? <IoLockClosed size={18} /> : state === "done" ? "⭐" : KIND[s.kind].e}
-          </Box>
-        </Box>
+    <HStack as="button" onClick={() => onTap(s)} w="full" p="3.5" gap="3.5" rounded="20px" bg="ab.surface" textAlign="left" cursor="pointer"
+      borderWidth="2px" borderColor={next && !locked ? color : "transparent"} _active={{ transform: "scale(0.98)" }} transition="transform 120ms">
+      <Box w="48px" h="48px" minW="48px" rounded="15px" display="grid" placeItems="center" fontSize="18px" fontWeight="700"
+        bg={locked ? "ab.surface2" : done ? "ab.success" : next ? color : "ab.primarySoft"} color={locked ? "ab.text3" : done || next ? "white" : "ab.primary"}>
+        {locked ? <IoLockClosed size={18} /> : done ? <IoCheckmark size={24} /> : n}
       </Box>
-      <Text fontSize="13px" fontWeight="600" color={state === "locked" ? "ab.text3" : "ab.text"} maxW="130px" textAlign="center" lineHeight="1.25">{s.title}</Text>
-    </VStack>
+      <Box flex="1" minW="0">
+        <HStack gap="2">
+          <Text fontSize="13px" color="ab.text2">{n}-dars · {s.mins} daqiqa</Text>
+          {next && !locked && <Badge tone="info">Davom etish</Badge>}
+        </HStack>
+        <Text fontSize="17px" fontWeight="600" color={locked ? "ab.text2" : "ab.text"} truncate>{s.title}</Text>
+        {!locked && (
+          <HStack mt="1.5" gap="1.5">
+            {PARTS.map((p) => {
+              const ok = learn.part(s.id, p.key) || (p.key === "test" && learn.isDone(s.id));
+              return (
+                <HStack key={p.key} h="24px" px="2" gap="1" rounded="full" fontSize="12px" fontWeight="600"
+                  bg={ok ? "ab.successSoft" : "ab.surface2"} color={ok ? "ab.successText" : "ab.text3"}>
+                  <Icon name={ok ? "check" : p.icon} size={12} /> {p.label}
+                </HStack>
+              );
+            })}
+          </HStack>
+        )}
+      </Box>
+      <Icon name="chevron-right" size={18} color="ab.text3" />
+    </HStack>
   );
 });
 
-// Darslik ichi: bolalarga qiziqarli "o'quv yo'li". Asosiy amal — pastda.
+// Darslik ichi: bo'limlarsiz, faqat darslar ro'yxati. Mehmon uchun hammasi yopiq, ro'yxatdan o'tgach — hammasi ochiq.
 const Book = observer(() => {
   const book = bookById(learn.bookId);
   const steps = stepsOf(book);
   const done = steps.filter((s) => learn.isDone(s.id)).length;
-  const current = steps.find((s) => stateOf(s, steps) === "current");
+  const next = steps.find((s) => !learn.isDone(s.id)) || steps[0];
+  const open = (s) => (learn.isGuest ? learn.askLogin("locked") : learn.openLesson(s));
 
-  // Dars — 3 qismli ekran (kitob, test, uy vazifasi); bo'lim testi — darrov test.
-  const start = (s) => (s.kind === "test"
-    ? learn.startSession({ id: s.id, title: s.title, kind: s.kind, free: s.free, color: book.color, content: testOf(book, s) })
-    : learn.openLesson(s));
-  const tap = (s, state) => {
-    if (state === "locked") return learn.isGuest ? learn.askLogin("locked") : appStore.showToast("Avval oldingi qadamni tugating");
-    return start(s);
-  };
-
-  let idx = -1;
   return (
     <Screen title={book.title} large={false} back={{ onClick: () => learn.closeBook() }}
-      footer={current ? (
-        <Button onClick={() => start(current)}>Boshlash · {current.title}</Button>
-      ) : learn.isGuest ? (
-        <Button onClick={() => learn.askLogin("lessons")}>Barcha darslarni ochish</Button>
-      ) : null}>
-      <HStack mx="4" mt="2" p="4" gap="4" rounded="24px" bg="ab.surface" boxShadow="0 1px 2px rgba(16,24,40,0.05)">
-        <BookArt book={book} size={60} />
+      footer={learn.isGuest
+        ? <Button onClick={() => learn.askLogin("locked")}><IoLockClosed /> Darslarni ochish — ro'yxatdan o'ting</Button>
+        : <Button onClick={() => open(next)}>Davom etish · {next.title}</Button>}>
+      <HStack mx="4" mt="2" p="4" gap="4" rounded="24px" bg="ab.surface" position="relative" overflow="hidden">
+        <BookArt book={book} size={64} />
         <Box flex="1">
-          <Text fontSize="13px" color="ab.text2">{book.edition}</Text>
+          <Text fontSize="20px" fontWeight="700">{book.title}</Text>
+          <Text fontSize="13px" color="ab.text2">{book.edition} · {steps.length} ta dars</Text>
           <HStack mt="2" gap="3">
             <Bar flex="1" h={10} value={done / steps.length} color={book.color} track="ab.surface2" />
             <Text fontSize="14px" fontWeight="700">{done}/{steps.length}</Text>
@@ -89,30 +76,17 @@ const Book = observer(() => {
         </Box>
       </HStack>
 
-      {book.units.map((u, ui) => (
-        <Box key={u.title} mt="6">
-          <HStack mx="4" mb="8" p="4" rounded="20px" color="white" bg={book.color} boxShadow={`0 10px 22px color-mix(in srgb, ${book.color} 35%, transparent)`}>
-            <Box flex="1">
-              <Text fontSize="12.5px" fontWeight="700" opacity={0.85} textTransform="uppercase" letterSpacing="0.4px">{ui + 1}-bo'lim</Text>
-              <Text fontSize="19px" fontWeight="700">{u.title.split("·")[1]?.trim() || u.title}</Text>
-            </Box>
-            <Text fontSize="13px" fontWeight="700" className="liquid" px="3" py="1.5" rounded="full" color="white">
-              {u.steps.filter((s) => learn.isDone(s.id)).length}/{u.steps.length}
-            </Text>
-          </HStack>
-          <VStack gap="8" position="relative">
-            {u.steps.map((s) => {
-              idx += 1;
-              const state = stateOf(s, steps);
-              return <Node key={s.id} s={s} i={idx} state={state} onTap={tap} />;
-            })}
-            {ui === 0 && (
-              <Img src={done ? "ai_bek_good.webp" : "child_hello.webp"} size={110} position="absolute" top="120px" left="6%" pointerEvents="none"
-                css={{ animation: "bob 3.2s var(--ease-steady) infinite" }} />
-            )}
-          </VStack>
-        </Box>
-      ))}
+      {learn.isGuest && (
+        <HStack mx="4" mt="3" p="3.5" gap="3" rounded="18px" bg="ab.skyBg">
+          <Img src="child_hello.webp" size={52} />
+          <Text flex="1" fontSize="14px" color="ab.text2">Darslar hozircha yopiq. Telefon raqam bilan ro'yxatdan o'tsangiz, barchasi ochiladi.</Text>
+        </HStack>
+      )}
+
+      <Text mx="5" mt="6" mb="2.5" fontSize="20px" fontWeight="700">Darslar</Text>
+      <VStack mx="4" gap="2.5" align="stretch">
+        {steps.map((s, i) => <LessonRow key={s.id} s={s} n={i + 1} next={s.id === next.id} color={book.color} onTap={open} />)}
+      </VStack>
     </Screen>
   );
 });

@@ -19,7 +19,8 @@ const untilMidnight = () => {
   return `${Math.floor(m / 60)} soat ${m % 60} daqiqa`;
 };
 
-// Vazifalar: kunlik challenge, kunlik maqsadlar, uy vazifalari.
+// Vazifalar: kunlik challenge (maqsadlarsiz) va uy vazifalari.
+// ai-bek qoidasi: challenge bugun uy vazifasiga birinchi javobdan keyin ochiladi; har to'g'ri javob — BekCoin.
 const Tasks = observer(() => {
   const [left, setLeft] = useState(untilMidnight);
   useEffect(() => {
@@ -27,15 +28,15 @@ const Tasks = observer(() => {
     return () => clearInterval(t);
   }, []);
 
-  const goals = [
-    { t: "1 ta dars o'ting", v: Math.min(1, learn.done.length), max: 1, i: "book-opened", bg: "ab.primary" },
-    { t: "30 XP to'plang", v: Math.min(30, learn.xp), max: 30, i: "bolt2", bg: "ab.warning" },
-    { t: "AI-Bek'ga savol bering", v: Math.min(1, learn.chat.filter((m) => m.from === "me").length), max: 1, i: "star", bg: "ab.purple" },
-  ];
+  const total = CHALLENGE.questions.length;
+  const locked = learn.isGuest || !learn.homeworkToday;
+  const played = learn.challengeDone > 0;
 
-  const challenge = () => (learn.isGuest
-    ? learn.askLogin("challenge")
-    : learn.startSession({ id: "challenge", title: "Kunlik challenge", free: true, color: "#4065F4", content: CHALLENGE }));
+  const challenge = () => {
+    if (learn.isGuest) return learn.askLogin("challenge");
+    if (!learn.homeworkToday) return null;
+    return learn.startSession({ id: "challenge", kind: "challenge", title: "Kunlik challenge", color: "#4065F4", content: CHALLENGE });
+  };
 
   const openHomework = (hw) => {
     if (learn.isGuest) return learn.askLogin("homework");
@@ -48,43 +49,39 @@ const Tasks = observer(() => {
 
   return (
     <Screen title="Vazifalar" right={<Stats />}
-      footer={<Button onClick={challenge}>{learn.isGuest && <IoLockClosed size={16} />} Kunlik challenge'ni boshlash</Button>}>
-      {/* Kunlik challenge — AI-Bek brend gradienti (lavender → primary) */}
+      footer={(
+        <Button disabled={!learn.isGuest && locked} onClick={challenge}>
+          {locked && <IoLockClosed size={16} />} {played ? "Challenge'ni qayta ishlash" : "Kunlik challenge'ni boshlash"}
+        </Button>
+      )}>
+      {/* Kun challenge'i — savollar soni, progress, kun tugashigacha vaqt */}
       <Box mx="4" mt="1" p="5" rounded="24px" position="relative" overflow="hidden" color="white"
-        bgImage="linear-gradient(135deg, #6F8DFF 0%, #4065F4 60%, #2F51DB 100%)">
-        <Img src="coin2.png" size={130} position="absolute" right="-10px" top="-6px" />
-        <Text fontSize="13px" fontWeight="600" opacity={0.85}>{left} qoldi</Text>
-        <Text mt="1" fontSize="26px" fontWeight="700" letterSpacing="-0.4px">Kunlik challenge</Text>
-        <HStack mt="1" gap="1.5" fontSize="15px" opacity={0.92}><Text>5 ta savol ·</Text><Img src="coin.png" size={18} /><Text>+50</Text></HStack>
+        bg="ab.primary" bgImage="linear-gradient(135deg, #6F8DFF 0%, #4065F4 60%, #2F51DB 100%)">
+        <Img src="coin2.png" size={110} position="absolute" right="-6px" top="-4px" />
+        <Text fontSize="24px" fontWeight="700" letterSpacing="-0.4px">Kun challenge'i</Text>
+        <Text mt="1" fontSize="15px" opacity={0.92}>{learn.challengeDone} / {total} savol · har to'g'ri javob +10 BekCoin</Text>
+        <Bar mt="3" w="70%" value={learn.challengeDone / total} color="white" track="rgba(255,255,255,0.3)" />
+        <HStack mt="3" gap="1.5" fontSize="14px" opacity={0.9}><Icon name="clock" size={16} /><Text>Kun tugashiga {left}</Text></HStack>
       </Box>
 
-      <Section title="Kunlik maqsadlar">
-        <Group>
-          {goals.map((g) => (
-            <HStack key={g.t} px="4" py="3" gap="3" minH="64px">
-              <Box w="32px" h="32px" minW="32px" rounded="9px" bg={g.bg} color="white" display="grid" placeItems="center"><Icon name={g.i} size={19} /></Box>
-              <Box flex="1">
-                <Text fontSize="17px">{g.t}</Text>
-                <HStack mt="1.5" gap="3">
-                  <Bar flex="1" value={g.v / g.max} color={g.v >= g.max ? "ab.success" : "ab.primary"} track="ab.surface2" />
-                  <Text fontSize="13px" color="ab.text2" minW="40px" textAlign="right">{g.v}/{g.max}</Text>
-                </HStack>
-              </Box>
-            </HStack>
-          ))}
-        </Group>
-      </Section>
+      {!learn.isGuest && !learn.homeworkToday && (
+        <HStack mx="4" mt="3" p="3.5" gap="3" rounded="18px" bg="ab.warningSoft">
+          <Box color="ab.warningText"><IoLockClosed size={18} /></Box>
+          <Text flex="1" fontSize="14px" color="ab.warningText">Challenge bugun kamida 1 ta uy vazifasi savoliga javob berganingizdan keyin ochiladi.</Text>
+        </HStack>
+      )}
 
       <Section title="Uy vazifalari">
         <Group>
           {learn.isGuest ? (
-            <Row icon={<IoLockClosed size={16} />} iconBg="ab.text3" title="Ustoz vazifalari" sub="Kirgandan keyin shu yerda chiqadi" onClick={() => learn.askLogin("homework")} />
+            <Row icon={<IoLockClosed size={16} />} iconBg="ab.text3" title="Ustoz vazifalari" sub="Ro'yxatdan o'tgach shu yerda chiqadi" onClick={() => learn.askLogin("homework")} />
           ) : (
             HOMEWORK.map((hw) => {
               const b = bookById(hw.bookId);
+              const done = learn.hw[hw.stepId]?.ok;
               return (
-                <Row key={hw.id} icon={<BookArt book={b} size={32} />} iconBg="transparent" title={hw.title} sub={`${b.title} · ${hw.due}`}
-                  value={`+${hw.coins}`} onClick={() => openHomework(hw)} />
+                <Row key={hw.id} icon={<BookArt book={b} size={32} />} iconBg="transparent" title={hw.title} sub={`${b.title} · ${done ? "bajarildi" : hw.due}`}
+                  value={done ? "✓" : `Kvota ${learn.quota[hw.bookId]}`} onClick={() => openHomework(hw)} />
               );
             })
           )}

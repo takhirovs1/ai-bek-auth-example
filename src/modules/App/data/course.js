@@ -1,6 +1,6 @@
 // Demo ma'lumotlari: darsliklar → bo'limlar → qadamlar (dars / bo'lim testi).
 // Har bir dars 3 qismdan iborat: kitobdan ko'rish (darslik sahifasi) → test → uy vazifasi.
-// Mehmon har darslikdan faqat 1-darsni (free) o'ta oladi — jami 3 ta bepul dars.
+// Mehmon uchun barcha darslar yopiq; ro'yxatdan o'tgach hammasi ochiladi.
 // Savol turlari: choice (variantlar), grid (rasmli kartalar), words (so'zlardan gap yig'ish).
 
 const MATH_1 = {
@@ -87,15 +87,13 @@ export const BOOKS = [
     soft: "ab.primarySoft",
     units: [
       { title: "1-bo'lim · Natural sonlar", steps: [
-        step("m1", "lesson", "Natural sonlar", { free: true, content: MATH_1 }),
+        step("m1", "lesson", "Natural sonlar", { content: MATH_1 }),
         step("m2", "lesson", "Sonlarni taqqoslash"),
-        step("m3", "test", "Mavzu testi"),
         step("m4", "lesson", "Qo'shish va ayirish"),
       ] },
       { title: "2-bo'lim · Kasrlar", steps: [
         step("m6", "lesson", "Oddiy kasrlar"),
         step("m7", "lesson", "Kasrlarni qo'shish"),
-        step("m8", "test", "Bo'lim testi"),
       ] },
     ],
   },
@@ -108,13 +106,11 @@ export const BOOKS = [
     soft: "ab.successSoft",
     units: [
       { title: "Unit 1 · Around the world", steps: [
-        step("e1", "lesson", "Countries & flags", { free: true, content: ENG_1 }),
+        step("e1", "lesson", "Countries & flags", { content: ENG_1 }),
         step("e2", "lesson", "Nationalities"),
-        step("e3", "test", "Vocabulary test"),
       ] },
       { title: "Unit 2 · My family", steps: [
         step("e5", "lesson", "Family members"),
-        step("e6", "test", "Unit test"),
       ] },
     ],
   },
@@ -127,9 +123,8 @@ export const BOOKS = [
     soft: "ab.errorSoft",
     units: [
       { title: "1-bo'lim · День знаний", steps: [
-        step("r1", "lesson", "Школа", { free: true, content: RUS_1 }),
+        step("r1", "lesson", "Школа", { content: RUS_1 }),
         step("r2", "lesson", "Мой класс"),
-        step("r3", "test", "Mavzu testi"),
       ] },
     ],
   },
@@ -144,7 +139,6 @@ export const BOOKS = [
       { title: "1-bo'lim · Tirik tabiat", steps: [
         step("n1", "lesson", "Tirik va jonsiz", { content: NAT_1 }),
         step("n2", "lesson", "O'simliklar"),
-        step("n3", "test", "Bo'lim testi"),
       ] },
     ],
   },

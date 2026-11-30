@@ -1,7 +1,7 @@
 import { Box, HStack, Text, VStack } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
 import Button from "components/Button";
-import { Img } from "components/Icon";
+import Icon, { Img } from "components/Icon";
 import { Group, GroupLabel, Row } from "components/List";
 import Screen from "components/Screen";
 import appStore from "store/app.store";
@@ -46,7 +46,7 @@ const Profile = observer(() => {
         ))}
       </HStack>
 
-      <HStack mx="4" mt="2.5" gap="2.5">
+      <HStack as="button" onClick={() => learn.push("achievements")} mx="4" mt="2.5" w="calc(100% - 32px)" gap="2.5" cursor="pointer" textAlign="left">
         {BADGES.map((b) => {
           const on = b.on();
           return (
@@ -58,10 +58,24 @@ const Profile = observer(() => {
         })}
       </HStack>
 
+      {/* Obuna — bola o'zi uchun sotib oladi */}
+      <HStack as="button" onClick={() => (guest ? learn.askLogin("generic") : learn.push("subscription"))} mx="4" mt="3" w="calc(100% - 32px)" p="4" gap="3.5"
+        rounded="22px" textAlign="left" cursor="pointer" color="white" bg="ab.primary" bgImage="linear-gradient(135deg, #6F8DFF 0%, #4065F4 60%, #2F51DB 100%)"
+        _active={{ transform: "scale(0.98)" }} transition="transform 120ms">
+        <Box w="44px" h="44px" minW="44px" rounded="14px" className="liquid" display="grid" placeItems="center"><Icon name="star" size={22} color="white" /></Box>
+        <Box flex="1">
+          <Text fontSize="17px" fontWeight="700">AI-BEK obunasi</Text>
+          <Text fontSize="13.5px" opacity={0.9}>
+            {guest ? "Ro'yxatdan o'ting — 7 kun bepul" : learn.sub.status === "active" ? `Pullik · ${learn.sub.daysLeft} kun qoldi` : `Bepul sinov · ${learn.sub.daysLeft} kun qoldi`}
+          </Text>
+        </Box>
+        <Icon name="chevron-right" size={18} color="white" />
+      </HStack>
+
       <GroupLabel>Ma'lumotlar</GroupLabel>
       <Group mx="4">
         <Row icon="user-01" iconBg="ab.primary" title="Mening ma'lumotlarim" onClick={() => learn.push("mydata")} />
-        <Row icon="school" iconBg="ab.success" title="Maktab" value={learn.school?.name || "Tanlanmagan"} onClick={() => learn.openSchools(true)} />
+        <Row icon="school" iconBg="ab.success" title="Maktab" value={learn.school?.name || "Reytingda tanlanadi"} chevron={false} />
         <Row icon="bolt2" iconBg="ab.warning" title="Do'kon va xaridlarim" value={`${learn.purchases.length} ta`} onClick={() => learn.push("market")} />
       </Group>
 
@@ -85,8 +99,6 @@ const Profile = observer(() => {
       <Group mx="4">
         <Row icon="info" iconBg="ab.primary" title="Ilova haqida" value="2.0.0" onClick={() => learn.push("about")} />
         <Row icon="message-question" iconBg="ab.success" title="Ko'p so'raladigan savollar" onClick={() => learn.push("faq")} />
-        <Row icon="file" iconBg="ab.text3" title="Maxfiylik siyosati" onClick={() => learn.push("doc", { doc: "privacy" })} />
-        <Row icon="file" iconBg="ab.text3" title="Foydalanish shartlari" onClick={() => learn.push("doc", { doc: "terms" })} />
       </Group>
 
       <Group mx="4" mt="6">
