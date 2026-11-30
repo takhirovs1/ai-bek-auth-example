@@ -176,6 +176,28 @@ export const LEAGUE = [
   { name: "Ulug'bek", xp: 60, avatar: "boy" },
 ];
 
+// Viloyat → tuman → maktab (demo ro'yxat).
+export const REGIONS = [
+  { name: "Toshkent shahri", districts: [
+    { name: "Yunusobod tumani", schools: ["110-maktab", "274-maktab", "Prezident maktabi"] },
+    { name: "Chilonzor tumani", schools: ["2-maktab", "56-maktab", "150-maktab"] },
+    { name: "Mirzo Ulug'bek tumani", schools: ["45-maktab", "64-maktab"] },
+  ] },
+  { name: "Toshkent viloyati", districts: [
+    { name: "Chirchiq shahri", schools: ["3-maktab", "11-maktab"] },
+    { name: "Zangiota tumani", schools: ["8-maktab", "21-maktab"] },
+  ] },
+  { name: "Samarqand viloyati", districts: [
+    { name: "Samarqand shahri", schools: ["12-maktab", "37-maktab"] },
+    { name: "Urgut tumani", schools: ["5-maktab", "19-maktab"] },
+  ] },
+  { name: "Namangan viloyati", districts: [
+    { name: "Namangan shahri", schools: ["7-maktab", "24-maktab"] },
+  ] },
+];
+
+export const LETTERS = ["A", "B", "V", "G", "D"];
+
 export const SCHOOLS = [
   { name: "110-maktab", district: "Toshkent sh., Yunusobod tumani" },
   { name: "2-maktab", district: "Toshkent sh., Chilonzor tumani" },

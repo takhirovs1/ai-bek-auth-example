@@ -6,10 +6,11 @@ import Icon, { Img } from "components/Icon";
 import Sheet from "components/Sheet";
 import { Group, Section } from "components/List";
 import { Bar, Ring } from "components/Progress";
-import Screen from "components/Screen";
+import Screen, { GlassButton } from "components/Screen";
 import learn from "store/learn.store";
 import { subjectScore } from "../data/analytics";
 import { BOOKS, stepsOf } from "../data/course";
+import { NOTIFS } from "./Pages";
 import { BookArt, GuestBanner, Stats } from "../components/Common";
 
 const nextStep = (book) => stepsOf(book).find((s) => !learn.isDone(s.id));
@@ -54,8 +55,8 @@ const BookRow = observer(({ book, grade }) => {
         <Text fontSize="14px" color="ab.text2" truncate>{next ? next.title : "Hammasi o'tildi 🎉"}</Text>
         <Text fontSize="12.5px" color="ab.text3">{grade}-sinf · {steps.length} ta dars</Text>
       </Box>
-      <Ring value={p} size={52} color={book.color}>
-        <Text fontSize="12.5px" fontWeight="700">{Math.round(p * 100)}%</Text>
+      <Ring value={p} size={56} color={book.color}>
+        <Text fontSize="13px" fontWeight="700">{steps.filter((s) => learn.isDone(s.id)).length}/{steps.length}</Text>
       </Ring>
     </HStack>
   );
@@ -93,17 +94,31 @@ const GradePicker = observer(() => {
   );
 });
 
+// Bildirishnomalar — Asosiy ekranda, o'qilmaganlar soni bilan.
+const Bell = observer(() => {
+  const unread = NOTIFS.filter((n) => !learn.readNotifs.includes(n.id)).length;
+  return (
+    <Box position="relative">
+      <GlassButton icon="notification" label="Bildirishnomalar" onClick={() => learn.push("notifications")} />
+      {unread > 0 && (
+        <Box position="absolute" top="-2px" right="-2px" minW="20px" h="20px" px="1" rounded="full" bg="ab.error" color="white" fontSize="11px" fontWeight="700"
+          display="grid" placeItems="center" pointerEvents="none">{unread}</Box>
+      )}
+    </Box>
+  );
+});
+
 const Home = observer(() => {
   const view = learn.viewGrade || learn.grade;
   const resume = learn.isGuest ? null : BOOKS.map((b) => ({ b, s: nextStep(b) })).find(({ s }) => s);
   return (
-    <Screen title="" large={false} right={<Stats />}
+    <Screen title="" large={false} right={<><Stats /><Bell /></>}
       header={(
         <HStack px="4" pt="1" gap="3">
           <Img src="child_boy_avatar.png" size={48} rounded="full" bg="ab.avatarBoy" />
           <Box>
             <Text fontSize="24px" fontWeight="700" letterSpacing="-0.4px" lineHeight="1.15">Salom, {learn.name || "do'stim"}! 👋</Text>
-            <Text fontSize="15px" color="ab.text2">{learn.grade}-sinf · bugun nimani o'rganamiz?</Text>
+            <Text fontSize="15px" color="ab.text2">{learn.school ? `${learn.grade}-«${learn.letter}» ` : `${learn.grade}-`}sinf · bugun nimani o'rganamiz?</Text>
           </Box>
         </HStack>
       )}>

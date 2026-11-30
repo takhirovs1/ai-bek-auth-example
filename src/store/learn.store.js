@@ -14,6 +14,7 @@ class LearnStore {
   phone = "";
   name = "";
   grade = 5;
+  letter = "A";
 
   tab = "home"; // home | tasks | rating | profile
   aiOpen = false; // AI-Bek — to'liq ekran
@@ -278,8 +279,11 @@ class LearnStore {
   setFlag(key, v) { this[key] = v; } // notifAsked / notifOn / micAsked / micOn / name
   openSchools(v = true) { this.schoolSheet = v; }
 
-  setSchool(s) {
-    this.school = s;
+  // Reyting birinchi ochilganda: viloyat → tuman → maktab, sinf va harf. Keyin o'zgarmaydi.
+  setSchool({ region, district, school, grade, letter }) {
+    this.school = { name: school, district: `${region}, ${district}` };
+    this.grade = grade;
+    this.letter = letter;
     this.schoolSheet = false;
   }
 

@@ -1,10 +1,11 @@
 import { Box, HStack, Text, VStack } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { observer } from "mobx-react-lite";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IoCheckmark, IoCheckmarkCircle } from "react-icons/io5";
 import Button from "components/Button";
 import Icon, { Img } from "components/Icon";
+import { Badge } from "components/Progress";
 import Screen, { GlassButton } from "components/Screen";
 import appStore from "store/app.store";
 import learn, { AI_PENALTY, HW_REWARD } from "store/learn.store";
@@ -32,7 +33,7 @@ export const BookPage = ({ page, compact }) => (
         }
         if (b.type === "words") {
           return (
-            <Box key={i} p="2.5" rounded="12px" borderWidth="2px" borderColor={`color-mix(in srgb, ${page.color} 45%, white)`} display="flex" flexWrap="wrap" gap="1.5 3">
+            <Box key={i} p="2.5" rounded="12px" borderWidth="2px" borderColor={`color-mix(in srgb, ${page.color} 45%, white)`} display="flex" flexWrap="wrap" columnGap="3" rowGap="1">
               {b.items.map((w) => <Text key={w} fontSize="13px"><b>{w.split(" ")[0]}</b> {w.split(" ").slice(1).join(" ")}</Text>)}
             </Box>
           );
@@ -70,19 +71,42 @@ const PARTS = [
 const AiButton = () => <GlassButton icon="star" label="AI-Bek" onClick={() => learn.openAi(true)} />;
 
 // Kitob sahifasi — to'liq ekran; pastda "Testlarga o'tish" va "Uy vazifasi" (joriy ilovadagidek).
-const PageView = observer(({ step, content, onTest }) => (
-  <Screen title={`${content.page.no}-bet`} large={false} tabBar={false} back={{ onClick: () => learn.setLessonView(null) }} right={<AiButton />}
-    footer={(
-      <VStack gap="2">
-        <Button onClick={onTest}>Testlarga o'tish</Button>
-        <Button variant="secondary" onClick={() => learn.setLessonView("homework")}>Uy vazifasi</Button>
-      </VStack>
-    )}>
-    <Box px="4" pt="2"><BookPage page={content.page} /></Box>
-    <Text mt="3" px="5" fontSize="13px" color="ab.text2" textAlign="center">{step.title} · tushunmasangiz, ✦ AI-Bek'dan so'rang</Text>
-    <Box h="70px" />
-  </Screen>
-));
+// Darslik sahifasi — PDF ko'ruvchi kabi: kulrang "stol" fon, qog'oz soyasi, masshtab (+/−) va bet ko'rsatkichi shisha tugmalarda.
+const PageView = observer(({ step, content, onTest }) => {
+  const [zoom, setZoom] = useState(1);
+  const total = 120; // darslikdagi betlar soni (demo)
+  return (
+    <Screen title={`${content.page.no}-bet`} large={false} tabBar={false} back={{ onClick: () => learn.setLessonView(null) }} right={<AiButton />}
+      footer={(
+        <HStack gap="2.5">
+          <Button flex="1" variant="secondary" onClick={() => learn.setLessonView("homework")}>Uy vazifasi</Button>
+          <Button flex="1" onClick={onTest}>Testlarga o'tish</Button>
+        </HStack>
+      )}>
+      <Box mx="3" mt="2" p="4" pb="16" rounded="24px" bg="ab.surface2" position="relative" overflow="hidden">
+        <Box transform={`scale(${zoom})`} transformOrigin="top center" transition="transform 220ms var(--ease-dolly)">
+          <Box rounded="6px" overflow="hidden" boxShadow="0 2px 4px rgba(16,24,40,0.08), 0 18px 40px rgba(16,24,40,0.18)" position="relative">
+            <BookPage page={content.page} />
+            <Box position="absolute" bottom="0" right="0" w="26px" h="26px" bgImage="linear-gradient(315deg, var(--chakra-colors-ab-surface2) 50%, #E4E7EE 50%)" />
+          </Box>
+        </Box>
+        {/* Shisha boshqaruvlar: bet ko'rsatkichi va masshtab */}
+        <HStack position="absolute" left="0" right="0" bottom="3" justify="center" gap="2">
+          <HStack className="liquid" h="40px" px="1" rounded="full" gap="0">
+            <Box as="button" onClick={() => setZoom((z) => Math.max(1, z - 0.25))} aria-label="Kichraytirish" w="36px" h="36px" fontSize="20px" fontWeight="600" cursor="pointer">−</Box>
+            <Text px="1" fontSize="13px" fontWeight="600" minW="44px" textAlign="center">{Math.round(zoom * 100)}%</Text>
+            <Box as="button" onClick={() => setZoom((z) => Math.min(1.75, z + 0.25))} aria-label="Kattalashtirish" w="36px" h="36px" fontSize="20px" fontWeight="600" cursor="pointer">+</Box>
+          </HStack>
+          <Box className="liquid" h="40px" px="4" rounded="full" display="flex" alignItems="center" fontSize="14px" fontWeight="600">
+            {content.page.no} / {total}
+          </Box>
+        </HStack>
+      </Box>
+      <Text mt="3" px="5" fontSize="13px" color="ab.text2" textAlign="center">{step.title} · tushunmasangiz, ✦ AI-Bek'dan so'rang</Text>
+      <Box h="40px" />
+    </Screen>
+  );
+});
 
 const matches = (hw, answer) => {
   const a = answer.toLowerCase().replace(/\s+/g, " ").trim();
@@ -118,6 +142,19 @@ const HomeworkView = observer(({ step, content, bookId }) => {
     } else setResult("bad");
   };
 
+  // Avto-tekshirish: yozish to'xtagach 1.2 s dan keyin; to'g'ri bo'lsa — avto keyingi qismga (dars ekraniga) qaytadi.
+  useEffect(() => {
+    if (!mode || result === "ok" || answer.trim().length < 2) return undefined;
+    const t = setTimeout(check, 1200);
+    return () => clearTimeout(t);
+  }, [answer]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (result !== "ok" || !earned) return undefined;
+    const t = setTimeout(() => learn.setLessonView(null), 1800);
+    return () => clearTimeout(t);
+  }, [result, earned]);
+
   return (
     <Screen title={hw.ref} large={false} tabBar={false} back={{ onClick: () => learn.setLessonView(null) }}
       footer={result === "ok" ? <Button variant="success" onClick={() => learn.setLessonView(null)}>Tayyor</Button> : mode ? (
@@ -130,7 +167,7 @@ const HomeworkView = observer(({ step, content, bookId }) => {
             <Box as="button" onClick={() => appStore.showToast("Ovozli javob — mikrofon")} aria-label="Ovoz bilan javob" w="44px" h="44px" rounded="full"
               bg="ab.primarySoft" color="ab.primary" display="grid" placeItems="center" cursor="pointer"><Icon name="mic-outline" size={20} /></Box>
           </HStack>
-          <Button disabled={!answer.trim()} onClick={check}>Javobni tekshirish</Button>
+          <Text textAlign="center" fontSize="13px" color="ab.text3">Yozib bo'lgach, javob o'zi tekshiriladi</Text>
         </VStack>
       ) : (
         // Avval tanlov: o'zi yechadimi yoki AI yordamida (−5%).
@@ -226,19 +263,26 @@ const Lesson = observer(() => {
         footer={next
           ? <Button onClick={() => open(next.key)}>{nextLabel[next.key]}</Button>
           : <Button variant="success" onClick={() => learn.closeLesson()}><IoCheckmark size={20} /> Dars tugadi</Button>}>
-        {/* Sahifa oldindan ko'rinishi */}
-        <Box as="button" onClick={() => open("page")} display="block" mx="4" mt="2" w="calc(100% - 32px)" textAlign="left" cursor="pointer" position="relative">
-          <Box h="210px" overflow="hidden" rounded="20px" position="relative">
-            <Box transform="scale(0.9)" transformOrigin="top center"><BookPage page={content.page} /></Box>
-            <Box position="absolute" inset="0" bgImage="linear-gradient(180deg, rgba(16,24,40,0) 25%, rgba(16,24,40,0.82) 85%)" />
-            <HStack position="absolute" left="4" bottom="3.5" right="4" justify="space-between" color="white">
-              <Box>
-                <Text fontSize="13px" opacity={0.85}>{book.title} · {content.page.no}-bet</Text>
-                <Text fontSize="20px" fontWeight="700">{step.title}</Text>
-              </Box>
-              <Box className="liquid" w="44px" h="44px" rounded="full" display="grid" placeItems="center" color="white"><Icon name="book-opened" size={20} /></Box>
-            </HStack>
-          </Box>
+        {/* Sahifa oldindan ko'rinishi — hujjat kartasi: qog'oz, soya, bet belgisi */}
+        <Box as="button" onClick={() => open("page")} display="block" mx="4" mt="2" w="calc(100% - 32px)" textAlign="left" cursor="pointer"
+          p="4" rounded="24px" bg="ab.surface" _active={{ transform: "scale(0.98)" }} transition="transform 120ms">
+          <HStack align="flex-start" gap="4">
+            <Box w="112px" minW="112px" h="148px" rounded="6px" overflow="hidden" position="relative" bg="white"
+              boxShadow="0 1px 3px rgba(16,24,40,0.1), 0 10px 24px rgba(16,24,40,0.16)" transform="rotate(-2deg)">
+              <Box transform="scale(0.34)" transformOrigin="top left" w="294%"><BookPage page={content.page} /></Box>
+            </Box>
+            <Box flex="1" minW="0" pt="1">
+              <Text fontSize="13px" color="ab.text2">{book.title} · {stepsOf(book).findIndex((x) => x.id === step.id) + 1}/{stepsOf(book).length}-dars</Text>
+              <Text mt="0.5" fontSize="20px" fontWeight="700" lineHeight="1.2">{step.title}</Text>
+              <HStack mt="2" gap="1.5" flexWrap="wrap">
+                <Badge tone="info">PDF · {content.page.no}-bet</Badge>
+                <Badge tone="neutral">{step.mins} daqiqa</Badge>
+              </HStack>
+              <HStack mt="3" h="40px" w="fit-content" px="3.5" gap="2" rounded="full" bg="ab.primary" color="white" fontSize="15px" fontWeight="600">
+                <Icon name="book-opened" size={18} /> Ochish
+              </HStack>
+            </Box>
+          </HStack>
         </Box>
 
         <Text mx="5" mt="6" mb="2.5" fontSize="20px" fontWeight="700">Dars qismlari</Text>

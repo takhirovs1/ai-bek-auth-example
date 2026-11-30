@@ -26,9 +26,8 @@ const Profile = observer(() => {
         <Img src="child_boy_avatar.png" size={72} rounded="full" bg="ab.avatarBoy" />
         <Box flex="1" minW="0">
           <Text fontSize="22px" fontWeight="700" truncate>{learn.name || "O'quvchi"}</Text>
-          <Text fontSize="15px" color="ab.text2">{learn.grade}-sinf · {guest ? "mehmon" : `${learn.level}-daraja`}</Text>
+          <Text fontSize="15px" color="ab.text2">{learn.school ? `${learn.grade}-«${learn.letter}» ` : `${learn.grade}-`}sinf · {learn.school?.name || (guest ? "mehmon" : `${learn.level}-daraja`)}</Text>
         </Box>
-        {!guest && <Button size="sm" variant="secondary" onClick={() => learn.push("mydata")}>Tahrirlash</Button>}
       </HStack>
       {guest && <Box mx="4" mt="3"><Button onClick={() => learn.startAuth()}>Profil yaratish — telefon raqam bilan</Button></Box>}
 
@@ -72,10 +71,8 @@ const Profile = observer(() => {
         <Icon name="chevron-right" size={18} color="white" />
       </HStack>
 
-      <GroupLabel>Ma'lumotlar</GroupLabel>
+      <GroupLabel>Do'kon</GroupLabel>
       <Group mx="4">
-        <Row icon="user-01" iconBg="ab.primary" title="Mening ma'lumotlarim" onClick={() => learn.push("mydata")} />
-        <Row icon="school" iconBg="ab.success" title="Maktab" value={learn.school?.name || "Reytingda tanlanadi"} chevron={false} />
         <Row icon="bolt2" iconBg="ab.warning" title="Do'kon va xaridlarim" value={`${learn.purchases.length} ta`} onClick={() => learn.push("market")} />
       </Group>
 
@@ -92,7 +89,6 @@ const Profile = observer(() => {
         <Row icon="globe-02" iconBg="ab.success" title="Til" value={langTitle(appStore.language)} onClick={() => learn.push("language")} />
         <Row icon="moon-01" iconBg="ab.purple" title="Mavzu" value={THEME[appStore.theme]} onClick={() => learn.push("theme")} />
         <Row icon="message-question" iconBg="ab.primary" title="Chat sozlamalari" onClick={() => learn.push("chatsettings")} />
-        <Row icon="notification" iconBg="ab.error" title="Bildirishnomalar" onClick={() => learn.push("notifications")} />
       </Group>
 
       <GroupLabel>Yordam</GroupLabel>

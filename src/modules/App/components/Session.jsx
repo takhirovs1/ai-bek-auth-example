@@ -87,27 +87,34 @@ const Result = ({ challenge, correct, total, accuracy, onDone }) => {
   const tiles = challenge
     ? [{ t: "BekCoin", v: `+${correct * 10}`, i: "coin.png" }, { t: "To'g'ri", v: `${correct}/${total}` }, { t: "Aniqlik", v: `${accuracy}%` }]
     : [{ t: "To'g'ri", v: `${correct}/${total}` }, { t: "Xatolar", v: `${total - correct}` }, { t: "Aniqlik", v: `${accuracy}%` }];
+  const good = accuracy >= 50;
   return (
-    <VStack h="full" px="5" pt="calc(var(--sat) + 32px)" pb="calc(var(--sab) + 16px)" gap="0">
+    <VStack h="full" px="5" pt="calc(var(--sat) + 32px)" pb="calc(var(--sab) + 16px)" gap="0" color="white" position="relative" overflow="hidden"
+      bg={good ? "ab.success" : "ab.warning"}
+      bgImage={good ? "linear-gradient(170deg, #47CD89 0%, #17B26A 55%, #067647 100%)" : "linear-gradient(170deg, #FDB022 0%, #F79009 60%, #B54708 100%)"}>
+      {good && ["🎉", "⭐", "✨", "🎊", "⭐", "✨"].map((e, i) => (
+        <MotionBox key={i} position="absolute" top={`${8 + (i % 3) * 9}%`} left={`${8 + i * 15}%`} fontSize="26px"
+          initial={{ y: -30, opacity: 0, rotate: -20 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ delay: 0.15 + i * 0.08, type: "spring" }}>{e}</MotionBox>
+      ))}
       <MotionBox flex="1" display="flex" flexDirection="column" alignItems="center" justifyContent="center"
         initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", damping: 15 }}>
-        <Box w="220px" h="220px" rounded="full" bg="ab.primarySoft" display="grid" placeItems="center">
-          <Img src={accuracy >= 50 ? "homework_success.webp" : "ai_bek_sad.png"} size={200} css={{ animation: "float-y 3.5s var(--ease-steady) infinite" }} />
+        <Box w="220px" h="220px" rounded="full" bg="whiteAlpha.300" className="liquid" display="grid" placeItems="center">
+          <Img src={good ? "homework_success.webp" : "ai_bek_sad.png"} size={190} css={{ animation: "float-y 3.5s var(--ease-steady) infinite" }} />
         </Box>
-        <Text mt="5" fontSize="28px" fontWeight="700" letterSpacing="-0.4px">{accuracy >= 50 ? "Barakalla! 🎉" : "Yana urinib ko'r!"}</Text>
-        <Text mt="1" fontSize="17px" color="ab.text2" textAlign="center">
+        <Text mt="5" fontSize="30px" fontWeight="800" letterSpacing="-0.4px">{good ? "Barakalla! 🎉" : "Yana urinib ko'r!"}</Text>
+        <Text mt="1" fontSize="17px" opacity={0.92} textAlign="center">
           {challenge ? "Kunlik challenge tugadi" : "Test tugadi · natija «Fanlar bo'yicha tahlil»da"}
         </Text>
       </MotionBox>
       <HStack w="full" gap="2.5" mb="4">
-        {tiles.map((s) => (
-          <VStack key={s.t} flex="1" py="3.5" gap="1" rounded="16px" bg="ab.surface">
-            <HStack gap="1.5">{s.i ? <Img src={s.i} size={20} /> : null}<Text fontSize="20px" fontWeight="700">{s.v}</Text></HStack>
-            <Text fontSize="13px" color="ab.text2">{s.t}</Text>
+        {tiles.map((t) => (
+          <VStack key={t.t} flex="1" py="3.5" gap="1" rounded="18px" className="liquid" bg="whiteAlpha.200">
+            <HStack gap="1.5">{t.i ? <Img src={t.i} size={20} /> : null}<Text fontSize="22px" fontWeight="800">{t.v}</Text></HStack>
+            <Text fontSize="13px" opacity={0.9}>{t.t}</Text>
           </VStack>
         ))}
       </HStack>
-      <Button onClick={onDone}>Davom etish</Button>
+      <Button variant="tinted" color={good ? "ab.successText" : "ab.warningText"} onClick={onDone}>Davom etish</Button>
     </VStack>
   );
 };
@@ -130,13 +137,13 @@ const Session = observer(({ session }) => {
 
   const total = questions.length;
   const q = queue[pos];
-  const ready = q && (q.type === "words" ? (value || []).length > 0 : value != null);
   const correct = challenge ? solved : Math.max(0, total - mistakes);
   const accuracy = Math.round((correct / total) * 100);
   const progress = challenge ? pos / total : solved / total;
 
-  const check = (timeout) => {
-    const ok = !timeout && isCorrect(q, value);
+  // Avto-tekshirish: javob belgilanishi bilan tekshiriladi va bir oz kutib keyingisiga o'tadi.
+  const check = (timeout, v = value) => {
+    const ok = !timeout && isCorrect(q, v);
     setChecked(ok ? "ok" : "bad");
     if (ok) setSolved((n) => n + 1);
     else {
@@ -144,6 +151,18 @@ const Session = observer(({ session }) => {
       if (!challenge) setQueue((qs) => [...qs, { ...q, k: `${q.k}r${qs.length}` }]);
     }
   };
+  const pick = (v) => {
+    if (checked) return;
+    setValue(v);
+    if (q.type !== "words" || v.length === q.answer.length) check(false, v);
+  };
+
+  useEffect(() => {
+    if (!checked) return undefined;
+    const t = setTimeout(next, checked === "ok" ? 900 : 1700);
+    return () => clearTimeout(t);
+  }, [checked]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const next = () => {
     if (pos + 1 >= queue.length) return setFinished(true);
     setPos((p) => p + 1);
@@ -193,9 +212,9 @@ const Session = observer(({ session }) => {
                     {q.say && <Speak text={q.say} lang={q.lang} />}
                   </HStack>
                   {q.media && <Text textAlign="center" fontSize="80px" lineHeight="1" mb="5">{q.media}</Text>}
-                  {q.type === "choice" && <Choice q={q} value={value} onPick={setValue} locked={!!checked} />}
-                  {q.type === "grid" && <Grid q={q} value={value} onPick={setValue} locked={!!checked} />}
-                  {q.type === "words" && <Words q={q} value={value} onPick={setValue} locked={!!checked} />}
+                  {q.type === "choice" && <Choice q={q} value={value} onPick={pick} locked={!!checked} />}
+                  {q.type === "grid" && <Grid q={q} value={value} onPick={pick} locked={!!checked} />}
+                  {q.type === "words" && <Words q={q} value={value} onPick={pick} locked={!!checked} />}
                 </MotionBox>
               )}
             </AnimatePresence>
@@ -203,19 +222,18 @@ const Session = observer(({ session }) => {
 
           {/* Pastki panel — barmoq zonasida */}
           <Box px="4" pt="3" pb="calc(var(--sab) + 12px)" bg={checked === "ok" ? "ab.successSoft" : checked === "bad" ? "ab.errorSoft" : "ab.bg"} transition="background 200ms">
-            {checked && (
-              <MotionBox mb="3" initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+            {checked ? (
+              <MotionBox minH="54px" initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
                 <HStack gap="2" color={checked === "ok" ? "ab.successText" : "ab.errorText"}>
                   {checked === "ok" ? <IoCheckmarkCircle size={26} /> : <IoCloseCircle size={26} />}
                   <Text fontSize="20px" fontWeight="700">{checked === "ok" ? "To'g'ri!" : "To'g'ri javob:"}</Text>
                 </HStack>
                 {checked === "bad" && <Text mt="0.5" ml="34px" fontSize="17px" fontWeight="600" color="ab.errorText">{answerLabel(q)}</Text>}
               </MotionBox>
-            )}
-            {checked ? (
-              <Button variant={checked === "ok" ? "success" : "danger"} onClick={next}>Davom etish</Button>
             ) : (
-              <Button disabled={!ready} onClick={() => check(false)}>Tekshirish</Button>
+              <Text minH="54px" display="flex" alignItems="center" justifyContent="center" fontSize="15px" color="ab.text3">
+                {q?.type === "words" ? "So'zlarni tartib bilan tanlang — o'zi tekshiriladi" : "Javobni belgilang — o'zi tekshiriladi"}
+              </Text>
             )}
           </Box>
         </>

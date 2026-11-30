@@ -1,13 +1,13 @@
 import { Box, HStack, Text, VStack } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { IoCheckmarkCircle } from "react-icons/io5";
 import Button from "components/Button";
 import Icon, { Img } from "components/Icon";
 import { Group, Row } from "components/List";
 import Sheet from "components/Sheet";
 import learn from "store/learn.store";
-import { SCHOOLS } from "../data/course";
+import { LETTERS, REGIONS } from "../data/course";
 
 const COPY = {
   lessons: { img: "ai_bek_good.webp", title: "Darslarni ochamiz!", sub: "Telefon raqam bilan ro'yxatdan o'ting — barcha darslar ochiladi, 7 kun bepul." },
@@ -41,22 +41,74 @@ export const LoginSheet = observer(() => {
   );
 });
 
-// Maktab — onboarding'da emas, reyting birinchi ochilganda.
+const PickRow = ({ label, value, disabled, onClick }) => (
+  <HStack as="button" onClick={onClick} disabled={disabled} w="full" minH="56px" px="4" gap="3" textAlign="left" cursor={disabled ? "default" : "pointer"}
+    opacity={disabled ? 0.45 : 1} _active={disabled ? {} : { bg: "ab.surface2" }}>
+    <Text w="72px" fontSize="15px" color="ab.text2">{label}</Text>
+    <Text flex="1" fontSize="17px" color={value ? "ab.text" : "ab.text3"} truncate>{value || "Tanlang"}</Text>
+    <Icon name="chevron-right" size={18} color="ab.text3" />
+  </HStack>
+);
+
+// Reyting birinchi ochilganda — bitta ekranda: viloyat → tuman → maktab, sinf va sinf harfi. Keyin o'zgarmaydi.
 export const SchoolSheet = observer(() => {
-  const [q, setQ] = useState("");
-  const list = useMemo(() => SCHOOLS.filter((s) => `${s.name} ${s.district}`.toLowerCase().includes(q.trim().toLowerCase())), [q]);
+  const [region, setRegion] = useState(null);
+  const [district, setDistrict] = useState(null);
+  const [school, setSchool] = useState(null);
+  const [grade, setGrade] = useState(learn.grade);
+  const [letter, setLetter] = useState("A");
+  const [picker, setPicker] = useState(null);
+  const r = REGIONS.find((x) => x.name === region);
+  const d = r?.districts.find((x) => x.name === district);
+  const options = picker === "region" ? REGIONS.map((x) => x.name) : picker === "district" ? r?.districts.map((x) => x.name) || [] : d?.schools || [];
+  const pick = (v) => {
+    if (picker === "region") { setRegion(v); setDistrict(null); setSchool(null); }
+    if (picker === "district") { setDistrict(v); setSchool(null); }
+    if (picker === "school") setSchool(v);
+    setPicker(null);
+  };
+
   return (
-    <Sheet open={learn.schoolSheet} onClose={() => learn.openSchools(false)} title="Maktabingiz">
-      <Text fontSize="15px" color="ab.text2" mb="3">Sinfdoshlar va maktab reytingini ko'rsatamiz</Text>
-      <HStack h="44px" px="3" gap="2" rounded="12px" bg="ab.surface2" color="ab.text3" mb="3">
-        <Icon name="search-outline" size={18} />
-        <Box as="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Maktab raqami yoki tuman" flex="1" bg="transparent" border="0" outline="0"
-          color="ab.text" fontSize="17px" />
-      </HStack>
-      <Group mb="3">
-        {list.map((s) => <Row key={s.name + s.district} icon="school" title={s.name} sub={s.district} onClick={() => learn.setSchool(s)} />)}
-      </Group>
-      <Button variant="plain" onClick={() => learn.openSchools(false)}>Keyinroq</Button>
+    <Sheet open={learn.schoolSheet} onClose={() => (picker ? setPicker(null) : learn.openSchools(false))} title={picker ? { region: "Viloyat", district: "Tuman", school: "Maktab" }[picker] : "Sinfdoshlar reytingi"}>
+      {picker ? (
+        <Group mb="2">
+          {options.map((o) => (
+            <HStack as="button" key={o} onClick={() => pick(o)} w="full" minH="52px" px="4" textAlign="left" cursor="pointer" _active={{ bg: "ab.surface2" }}>
+              <Text flex="1" fontSize="17px">{o}</Text>
+              {[region, district, school].includes(o) && <Icon name="check" size={18} color="ab.primary" />}
+            </HStack>
+          ))}
+        </Group>
+      ) : (
+        <>
+          <Text fontSize="15px" color="ab.text2" mb="3">Maktab va sinfingni tanla — sinfdoshlaring bilan reyting ochiladi. Keyin o'zgartirib bo'lmaydi.</Text>
+          <Group>
+            <PickRow label="Viloyat" value={region} onClick={() => setPicker("region")} />
+            <PickRow label="Tuman" value={district} disabled={!region} onClick={() => setPicker("district")} />
+            <PickRow label="Maktab" value={school} disabled={!district} onClick={() => setPicker("school")} />
+          </Group>
+          <Box mt="3" p="3" rounded="18px" bg="ab.surface">
+            <Text mb="2" fontSize="13px" color="ab.text2">Sinf</Text>
+            <Box display="grid" gridTemplateColumns="repeat(6, 1fr)" gap="2">
+              {Array.from({ length: 11 }, (_, i) => i + 1).map((g) => (
+                <Box as="button" key={g} onClick={() => setGrade(g)} h="44px" rounded="12px" fontSize="17px" fontWeight="700" cursor="pointer"
+                  bg={grade === g ? "ab.primary" : "ab.surface2"} color={grade === g ? "white" : "ab.text"}>{g}</Box>
+              ))}
+            </Box>
+            <Text mt="3" mb="2" fontSize="13px" color="ab.text2">Sinf harfi</Text>
+            <HStack gap="2">
+              {LETTERS.map((l) => (
+                <Box as="button" key={l} onClick={() => setLetter(l)} flex="1" h="44px" rounded="12px" fontSize="17px" fontWeight="700" cursor="pointer"
+                  bg={letter === l ? "ab.primary" : "ab.surface2"} color={letter === l ? "white" : "ab.text"}>{l}</Box>
+              ))}
+            </HStack>
+          </Box>
+          <Button mt="4" disabled={!school} onClick={() => learn.setSchool({ region, district, school, grade, letter })}>
+            {school ? `Saqlash · ${grade}-«${letter}» sinf` : "Maktabni tanlang"}
+          </Button>
+          <Button variant="plain" mt="1" onClick={() => learn.openSchools(false)}>Keyinroq</Button>
+        </>
+      )}
     </Sheet>
   );
 });
