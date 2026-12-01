@@ -10,7 +10,7 @@ import learn from "store/learn.store";
 import { LETTERS, REGIONS } from "../data/course";
 
 const COPY = {
-  lessons: { img: "ai_bek_good.webp", title: "Darslarni ochamiz!", sub: "Telefon raqam bilan ro'yxatdan o'ting — barcha darslar ochiladi, 7 kun bepul." },
+  lessons: { img: "ai_bek_good.webp", title: "3 ta bepul dars tugadi!", sub: "Zo'r boshladingiz! Telefon raqam bilan ro'yxatdan o'ting — barcha darslar ochiladi." },
   ai: { img: "child_hello.webp", title: "Bepul savollar tugadi", sub: "AI-Bek bilan cheksiz gaplashish uchun kiring." },
   locked: { img: "child_hello.webp", title: "Darslar yopiq", sub: "Ro'yxatdan o'tsangiz, barcha darsliklar va darslar darhol ochiladi. 7 kun bepul." },
   challenge: { img: "ai_bek_good.webp", title: "Kunlik challenge", sub: "Tanga yig'ish va reytingda qatnashish uchun kiring." },

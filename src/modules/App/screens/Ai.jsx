@@ -120,8 +120,6 @@ const ATTACH = [
   { id: "camera", icon: "camera", label: "Kamera", emoji: "📷" },
   { id: "photo", icon: "image-03", label: "Rasm", emoji: "🖼️" },
   { id: "file", icon: "file", label: "Fayl", emoji: "📄" },
-  { id: "page", icon: "book-opened", label: "Sahifa", emoji: "📖", divider: true },
-  { id: "hw", icon: "pencil-outline", label: "Vazifa", emoji: "✏️" },
 ];
 
 const AttachMenu = ({ open, onPick, onClose }) => (

@@ -4,8 +4,10 @@ import { observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import SystemDialog from "components/SystemDialog";
 import device from "store/device.store";
+import family from "store/family.store";
 import learn from "store/learn.store";
 import Auth from "./components/Auth";
+import { AppLockScreen, ChildFamilyBridge, ParentLinkScreen, RoleCurtain } from "./components/Family";
 import Session from "./components/Session";
 import { LoginSheet, SchoolSheet } from "./components/Sheets";
 import TabBar from "./components/TabBar";
@@ -17,16 +19,18 @@ import Lesson from "./screens/Lesson";
 import Profile from "./screens/Profile";
 import Rating from "./screens/Rating";
 import { AboutScreen, DocScreen, FaqScreen, MarketScreen, MyDataScreen, NotificationScreen, NotificationsScreen, PermissionsScreen } from "./screens/Pages";
-import { ChatSettingsScreen, LanguageScreen, ThemeScreen } from "./screens/Settings";
+import { ChatSettingsScreen, LanguageScreen, SettingsHomeScreen, ThemeScreen } from "./screens/Settings";
 import { AchievementsScreen, AnalysisScreen, BekCoinScreen, PaymentScreen, StreakSheet, SubjectScreen, SubscriptionScreen } from "./screens/More";
 import Tasks from "./screens/Tasks";
+import ParentApp from "./parent/ParentApp";
 
 const MotionBox = motion.create(Box);
 const TABS = { home: Home, tasks: Tasks, rating: Rating, profile: Profile };
 // Push qilinadigan sahifalar (iOS navigation stack): istalgan tabdan ochiladi.
 const PAGES = {
-  language: LanguageScreen, theme: ThemeScreen, chatsettings: ChatSettingsScreen, mydata: MyDataScreen, permissions: PermissionsScreen,
+  settings: SettingsHomeScreen, language: LanguageScreen, theme: ThemeScreen, chatsettings: ChatSettingsScreen, mydata: MyDataScreen, permissions: PermissionsScreen,
   faq: FaqScreen, doc: DocScreen, notifications: NotificationsScreen, notification: NotificationScreen, market: MarketScreen, about: AboutScreen,
+  family: ParentLinkScreen, applock: AppLockScreen,
   achievements: AchievementsScreen, bekcoin: BekCoinScreen, analysis: AnalysisScreen, subject: SubjectScreen, subscription: SubscriptionScreen, payment: PaymentScreen,
 };
 
@@ -41,10 +45,21 @@ const askNotificationsOnce = async () => {
 const App = observer(() => {
   // Bitta native oyna — onboarding tugab, ilova ochilgandan keyin.
   useEffect(() => {
-    if (learn.stage !== "app") return undefined;
+    if (learn.stage !== "app" || family.isParent) return undefined;
     const t = setTimeout(askNotificationsOnce, 900);
     return () => clearTimeout(t);
-  }, [learn.stage]);
+  }, [learn.stage, family.role]);
+
+  // Bitta ilova, ikki rol: ota-ona rejimi o'z tablari bilan.
+  if (family.isParent) {
+    return (
+      <Box position="absolute" inset="0" overflow="hidden" bg="ab.bg">
+        <ParentApp />
+        <SystemDialog />
+        <RoleCurtain />
+      </Box>
+    );
+  }
 
   if (learn.stage !== "app") {
     return (
@@ -54,6 +69,7 @@ const App = observer(() => {
             {learn.stage === "splash" ? <Splash /> : <Onboarding />}
           </MotionBox>
         </AnimatePresence>
+        <RoleCurtain />
       </Box>
     );
   }
@@ -87,7 +103,7 @@ const App = observer(() => {
       <TabBar />
       {/* Dars qadami — to'liq ekran (kitob, test, uy vazifasi), tab bar yopiladi */}
       <AnimatePresence>
-        {learn.tab === "home" && learn.bookId && learn.lessonId && (
+        {learn.lessonId && (
           <MotionBox key={learn.lessonId} position="absolute" inset="0" zIndex={120} boxShadow="-8px 0 24px rgba(0,0,0,0.08)"
             initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", damping: 38, stiffness: 380 }}>
             <Lesson />
@@ -111,6 +127,8 @@ const App = observer(() => {
         {learn.auth && <Auth key="auth" />}
       </AnimatePresence>
       <SystemDialog />
+      <ChildFamilyBridge />
+      <RoleCurtain />
     </Box>
   );
 });

@@ -14,35 +14,24 @@ export function GlassButton({ icon = "arrow_back", label, onClick, ...props }) {
   );
 }
 
-// Yagona ekran qolipi (iOS 26):
-// - navigatsiya paneli doim yuqorida qotib turadi; scroll qilinganda shisha fon va kichik sarlavha chiqadi;
-// - katta sarlavha (34pt) kontent bilan birga;
+// Yagona ekran qolipi — bitta appbar qoidasi (bola va ota-ona rejimida bir xil):
+// - Tab ekrani (orqaga tugmasi yo'q): chapda sarlavha (22pt) yoki `left` (avatar + ism), o'ngda amallar.
+// - Ichki ekran (`back`): chapda orqaga tugmasi, sarlavha markazda (17pt), o'ngda amallar.
+// - Balandlik doim 56pt, scroll qilinganda shisha fon; kontent appbardan keyin darhol boshlanadi.
 // - `footer` — asosiy amal, pastki barmoq zonasida, tab bar ustida qotib turadi.
-export default function Screen({ title, large = true, back, right, footer, tabBar = true, children, header }) {
+export const APP_BAR_H = 56;
+
+export default function Screen({ title, back, left, right, footer, tabBar = true, children, header }) {
   const [scrolled, setScrolled] = useState(false);
-  const onScroll = (e) => setScrolled(e.currentTarget.scrollTop > (large ? 36 : 4));
+  const onScroll = (e) => setScrolled(e.currentTarget.scrollTop > 4);
   const bottom = tabBar ? `calc(var(--sab) + ${TAB_BAR_H}px)` : "var(--sab)";
   return (
     <Box position="absolute" inset="0" bg="ab.bg" color="ab.text" isolation="isolate"
       bgImage="linear-gradient(180deg, var(--chakra-colors-ab-wash) 0px, var(--chakra-colors-ab-bg) 340px)">
-      <Box position="absolute" top="0" left="0" right="0" zIndex={20} pt="var(--sat)" pointerEvents="none">
-        <Box position="absolute" inset="0" opacity={scrolled ? 1 : 0} transition="opacity 180ms" bg="ab.navBar"
-          backdropFilter="blur(24px) saturate(180%)" borderBottomWidth="0.5px" borderColor="ab.separator" />
-        <HStack h="52px" px="3" justify="space-between" position="relative" pointerEvents="auto">
-          <Box minW="44px">{back && <GlassButton label="Orqaga" onClick={back.onClick} />}</Box>
-          <Text position="absolute" left="50%" transform="translateX(-50%)" maxW="56%" truncate fontSize="17px" fontWeight="600"
-            opacity={!large || scrolled ? 1 : 0} transition="opacity 160ms" pointerEvents="none">
-            {title}
-          </Text>
-          <HStack minW="44px" justify="flex-end" gap="2">{right}</HStack>
-        </HStack>
-      </Box>
+      <AppBar title={title} back={back} left={left} right={right} scrolled={scrolled} />
 
-      <Box position="absolute" inset="0" overflowY="auto" className="no-scrollbar" onScroll={onScroll} pt="calc(var(--sat) + 52px)">
+      <Box position="absolute" inset="0" overflowY="auto" className="no-scrollbar" onScroll={onScroll} pt={`calc(var(--sat) + ${APP_BAR_H + 8}px)`}>
         {header}
-        {large && title && (
-          <Text px="4" pt="1" pb="2" fontSize="34px" fontWeight="700" letterSpacing="-0.6px" lineHeight="1.15">{title}</Text>
-        )}
         {children}
         <Box h={footer ? "92px" : "24px"} />
         <Box h={bottom} />
@@ -54,6 +43,30 @@ export default function Screen({ title, large = true, back, right, footer, tabBa
           {footer}
         </Box>
       )}
+    </Box>
+  );
+}
+
+// Appbar alohida ham ishlatiladi (xarita kabi to'liq ekranli sahifalarda).
+export function AppBar({ title, back, left, right, scrolled = false, glass = false }) {
+  return (
+    <Box position="absolute" top="0" left="0" right="0" zIndex={20} pt="var(--sat)" pointerEvents="none">
+      <Box position="absolute" inset="0" opacity={scrolled || glass ? 1 : 0} transition="opacity 180ms" bg="ab.navBar"
+        backdropFilter="blur(24px) saturate(180%)" borderBottomWidth="0.5px" borderColor="ab.separator" />
+      <HStack h={`${APP_BAR_H}px`} pl={back ? "3" : "4"} pr="3" gap="2" position="relative" pointerEvents="auto">
+        {back ? (
+          <>
+            <GlassButton label="Orqaga" onClick={back.onClick} />
+            <Text position="absolute" left="50%" transform="translateX(-50%)" maxW="52%" truncate fontSize="17px" fontWeight="600" pointerEvents="none">{title}</Text>
+            <Box flex="1" />
+          </>
+        ) : (
+          <Box flex="1" minW="0">
+            {left || <Text fontSize="22px" fontWeight="700" letterSpacing="-0.4px" truncate>{title}</Text>}
+          </Box>
+        )}
+        <HStack justify="flex-end" gap="2" flexShrink={0}>{right}</HStack>
+      </HStack>
     </Box>
   );
 }

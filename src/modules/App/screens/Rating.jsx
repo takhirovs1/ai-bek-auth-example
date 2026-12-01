@@ -58,7 +58,7 @@ const Rating = observer(() => {
     <Screen title="Reyting"
       right={(
         // Maktab bir marta tanlanadi va keyin o'zgartirilmaydi.
-        <Button size="sm" variant="secondary" disabled={!!learn.school} onClick={() => learn.openSchools(true)} mr="2">
+        <Button size="sm" variant="secondary" disabled={!!learn.school} onClick={() => learn.openSchools(true)}>
           <Icon name="school" size={16} /> {learn.school?.name || "Maktabni tanlash"}
         </Button>
       )}

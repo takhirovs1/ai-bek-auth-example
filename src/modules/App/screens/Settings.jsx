@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { observer } from "mobx-react-lite";
 import { IoCheckmark, IoCheckmarkCircle } from "react-icons/io5";
 import Icon, { Img } from "components/Icon";
-import { Group, Toggle } from "components/List";
+import { Group, Row, Toggle } from "components/List";
 import Screen from "components/Screen";
 import appStore from "store/app.store";
 import device from "store/device.store";
@@ -248,3 +248,29 @@ export const ChatSettingsScreen = observer(() => {
     </Screen>
   );
 });
+
+// Sozlamalar — bitta ekran, bo'limlarga ajratilgan (iOS Settings kabi).
+const THEME_NAME = { system: "Tizim", light: "Yorug'", dark: "Qorong'i" };
+const SIZE_NAME = ["Juda kichik", "Kichik", "O'rtacha", "Katta", "Juda katta"];
+
+export const SettingsHomeScreen = observer(() => (
+  <Screen title="Sozlamalar" large={false} back={{ onClick: () => learn.pop() }}>
+    <Text mx="5" mt="4" mb="2" fontSize="13px" color="ab.text2" textTransform="uppercase" letterSpacing="0.4px">Umumiy</Text>
+    <Group mx="4">
+      <Row icon="globe-02" iconBg="ab.success" title="Til" value={langTitle(appStore.language)} onClick={() => learn.push("language")} />
+      <Row icon="moon-01" iconBg="ab.purple" title="Mavzu" value={THEME_NAME[appStore.theme]} onClick={() => learn.push("theme")} />
+    </Group>
+    <Text mx="5" mt="6" mb="2" fontSize="13px" color="ab.text2" textTransform="uppercase" letterSpacing="0.4px">AI-Bek chat</Text>
+    <Group mx="4">
+      <Row icon="text-size" iconBg="ab.primary" title="Matn o'lchami" value={SIZE_NAME[learn.textSize]} onClick={() => learn.push("chatsettings")} />
+      <Row icon="audio-lines" iconBg="ab.warning" title="AI ovozi" value={learn.aiVoice[0].toUpperCase() + learn.aiVoice.slice(1)} onClick={() => learn.push("chatsettings")} />
+      <Row icon="mic-outline" iconBg="ab.purple" title="Ovoz bilan chaqirish" value={learn.wakeWord ? "Yoqilgan" : "O'chiq"} onClick={() => learn.push("chatsettings")} />
+    </Group>
+    <Text mx="5" mt="6" mb="2" fontSize="13px" color="ab.text2" textTransform="uppercase" letterSpacing="0.4px">Ruxsatlar</Text>
+    <Group mx="4">
+      <Row icon="notification" iconBg="ab.error" title="Bildirishnomalar" value={learn.notifOn ? "Yoqilgan" : "O'chiq"} onClick={() => learn.push("permissions")} />
+      <Row icon="mic-outline" iconBg="ab.warning" title="Mikrofon" value={learn.micOn ? "Yoqilgan" : "O'chiq"} onClick={() => learn.push("permissions")} />
+      <Row icon="camera" iconBg="ab.text3" title="Kamera" value={learn.cameraOn ? "Yoqilgan" : "O'chiq"} onClick={() => learn.push("permissions")} />
+    </Group>
+  </Screen>
+));

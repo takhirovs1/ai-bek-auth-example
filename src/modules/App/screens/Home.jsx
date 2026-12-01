@@ -11,7 +11,7 @@ import learn from "store/learn.store";
 import { subjectScore } from "../data/analytics";
 import { BOOKS, stepsOf } from "../data/course";
 import { NOTIFS } from "./Pages";
-import { BookArt, GuestBanner, Stats } from "../components/Common";
+import { BookArt, GuestBanner } from "../components/Common";
 
 const nextStep = (book) => stepsOf(book).find((s) => !learn.isDone(s.id));
 const progressOf = (book) => {
@@ -50,13 +50,16 @@ const BookRow = observer(({ book, grade }) => {
       <Box flex="1" minW="0">
         <HStack gap="2">
           <Text fontSize="17px" fontWeight="700">{book.title}</Text>
-          {learn.isGuest && <Box color="ab.text3"><IoLockClosed size={14} /></Box>}
+          {learn.isGuest && !learn.lessonsLeft && <Box color="ab.text3"><IoLockClosed size={14} /></Box>}
         </HStack>
         <Text fontSize="14px" color="ab.text2" truncate>{next ? next.title : "Hammasi o'tildi 🎉"}</Text>
-        <Text fontSize="12.5px" color="ab.text3">{grade}-sinf · {steps.length} ta dars</Text>
+        <HStack mt="1" gap="2">
+          <Text fontSize="13px" fontWeight="700" color={book.color}>{Math.min(steps.filter((x) => learn.isDone(x.id)).length + 1, steps.length)}/{steps.length}</Text>
+          <Text fontSize="12.5px" color="ab.text3">dars · {grade}-sinf</Text>
+        </HStack>
       </Box>
       <Ring value={p} size={56} color={book.color}>
-        <Text fontSize="13px" fontWeight="700">{steps.filter((s) => learn.isDone(s.id)).length}/{steps.length}</Text>
+        <Text fontSize="13px" fontWeight="700">{Math.round(p * 100)}%</Text>
       </Ring>
     </HStack>
   );
@@ -110,15 +113,15 @@ const Bell = observer(() => {
 
 const Home = observer(() => {
   const view = learn.viewGrade || learn.grade;
-  const resume = learn.isGuest ? null : BOOKS.map((b) => ({ b, s: nextStep(b) })).find(({ s }) => s);
+  const resume = learn.isGuest && !learn.lessonsLeft ? null : BOOKS.map((b) => ({ b, s: nextStep(b) })).find(({ s }) => s);
   return (
-    <Screen title="" large={false} right={<><Stats /><Bell /></>}
-      header={(
-        <HStack px="4" pt="1" gap="3">
-          <Img src="child_boy_avatar.png" size={48} rounded="full" bg="ab.avatarBoy" />
-          <Box>
-            <Text fontSize="24px" fontWeight="700" letterSpacing="-0.4px" lineHeight="1.15">Salom, {learn.name || "do'stim"}! 👋</Text>
-            <Text fontSize="15px" color="ab.text2">{learn.school ? `${learn.grade}-«${learn.letter}» ` : `${learn.grade}-`}sinf · bugun nimani o'rganamiz?</Text>
+    <Screen title="" right={<Bell />}
+      left={(
+        <HStack gap="2.5" minW="0">
+          <Img src="child_boy_avatar.png" size={40} rounded="full" bg="ab.avatarBoy" />
+          <Box minW="0">
+            <Text fontSize="17px" fontWeight="700" lineHeight="1.15" truncate>Salom, {learn.name || "do'stim"}! 👋</Text>
+            <Text fontSize="12.5px" color="ab.text2" lineHeight="1.2" truncate>{learn.school ? `${learn.grade}-«${learn.letter}» ` : `${learn.grade}-`}sinf · bugun nimani o'rganamiz?</Text>
           </Box>
         </HStack>
       )}>
@@ -126,25 +129,24 @@ const Home = observer(() => {
         {resume && <ContinueCard book={resume.b} step={resume.s} />}
       </Box>
 
-      <HStack px="4" mt="3" gap="2.5">
-        <VStack as="button" onClick={() => learn.openStreak(true)} textAlign="left" cursor="pointer" _active={{ transform: "scale(0.97)" }} transition="transform 120ms"
-          flex="1.2" align="flex-start" gap="0" p="4" rounded="22px" color="white" bg="ab.warning" bgImage="linear-gradient(150deg, #FDB022 0%, #F79009 100%)">
-          <Text fontSize="13px" fontWeight="600" opacity={0.9}>Streak</Text>
-          <HStack gap="1.5" mt="1"><Text fontSize="28px" lineHeight="1">🔥</Text><Text fontSize="28px" fontWeight="800">{learn.streak}</Text></HStack>
-          <Text fontSize="12.5px" opacity={0.9}>kun ketma-ket</Text>
-        </VStack>
-        <VStack flex="1" align="flex-start" gap="0" p="4" rounded="22px" bg="ab.surface">
-          <Img src="bolt_big.png" size={26} />
-          <Text mt="1" fontSize="22px" fontWeight="800">{learn.xp}</Text>
-          <Text fontSize="12.5px" color="ab.text2">XP</Text>
-        </VStack>
-        <VStack as="button" onClick={() => learn.push("bekcoin")} textAlign="left" cursor="pointer" _active={{ transform: "scale(0.97)" }} transition="transform 120ms"
-          flex="1" align="flex-start" gap="0" p="4" rounded="22px" bg="ab.surface">
-          <Img src="coin.png" size={26} />
-          <Text mt="1" fontSize="22px" fontWeight="800">{learn.coins}</Text>
-          <Text fontSize="12.5px" color="ab.text2">BekCoin</Text>
-        </VStack>
-      </HStack>
+      {/* Bir xil o'lchamdagi 3 ta amal kartasi: Streak · XP · BekCoin */}
+      <Box px="4" mt="3" display="grid" gridTemplateColumns="repeat(3, 1fr)" gap="2.5">
+        {[
+          { k: "streak", label: "Streak", value: learn.streak, icon: <Text fontSize="24px" lineHeight="1">🔥</Text>, onClick: () => learn.openStreak(true), hot: true },
+          { k: "xp", label: "XP", value: learn.xp, icon: <Img src="bolt_big.png" size={24} /> },
+          { k: "coin", label: "BekCoin", value: learn.coins, icon: <Img src="coin.png" size={24} />, onClick: () => learn.push("bekcoin") },
+        ].map((t) => (
+          <VStack key={t.k} as={t.onClick ? "button" : "div"} onClick={t.onClick} h="104px" align="flex-start" justify="space-between" gap="0" p="3.5" rounded="22px"
+            textAlign="left" cursor={t.onClick ? "pointer" : "default"} _active={t.onClick ? { transform: "scale(0.97)" } : {}} transition="transform 120ms"
+            bg={t.hot ? "ab.warning" : "ab.surface"} color={t.hot ? "white" : "ab.text"} bgImage={t.hot ? "linear-gradient(150deg, #FDB022 0%, #F79009 100%)" : "none"}>
+            {t.icon}
+            <Box>
+              <Text fontSize="22px" fontWeight="800" lineHeight="1.1">{t.value}</Text>
+              <Text fontSize="12.5px" color={t.hot ? "whiteAlpha.900" : "ab.text2"}>{t.label}</Text>
+            </Box>
+          </VStack>
+        ))}
+      </Box>
 
       <GuestBanner mt="3" />
 

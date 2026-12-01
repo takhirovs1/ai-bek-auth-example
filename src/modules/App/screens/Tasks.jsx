@@ -40,10 +40,9 @@ const Tasks = observer(() => {
 
   const openHomework = (hw) => {
     if (learn.isGuest) return learn.askLogin("homework");
-    learn.setTab("home");
-    learn.openBook(hw.bookId);
+    // Vazifalar tabida qolamiz: orqaga bosilsa — dars ekrani, keyin yana Vazifalar.
     const step = stepsOf(bookById(hw.bookId)).find((x) => x.id === hw.stepId);
-    learn.openLesson(step);
+    learn.openLesson(step, hw.bookId);
     return learn.setLessonView("homework");
   };
 

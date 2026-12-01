@@ -2,6 +2,7 @@ import { makeAutoObservable } from "mobx";
 import { uid } from "utils";
 
 export const GUEST_AI_LIMIT = 3;
+export const GUEST_LESSON_LIMIT = 3; // mehmon: istalgan 3 ta dars bepul, keyin ro'yxatdan o'tish
 export const DAILY_COIN_LIMIT = 600; // bir kunda yig'iladigan BekCoin chegarasi
 export const HW_REWARD = 20; // uy vazifasi topshirig'i uchun BekCoin (kvotadan)
 export const AI_PENALTY = 0.05; // uy vazifasida AI yordami — −5%
@@ -22,6 +23,8 @@ class LearnStore {
   stack = []; // push qilingan sahifalar: [{ id, params }] — til, mavzu, bildirishnomalar, market, …
   viewGrade = null; // boshqa (pastki) sinf darsliklarini ko'rish
   lessonId = null; // ochiq dars qadami: 3 qism — kitob, test, uy vazifasi
+  lessonBook = null; // ochiq dars qaysi darslikdan (Vazifalar tabidan ham ochiladi)
+  guestLessons = []; // mehmon ochgan bepul darslar
   lessonView = null; // null | "page" | "homework"
   parts = {}; // { [stepId]: { page, test, homework } }
 
@@ -78,6 +81,8 @@ class LearnStore {
   }
 
   get isGuest() { return this.mode === "guest"; }
+  get lessonsLeft() { return Math.max(0, GUEST_LESSON_LIMIT - this.guestLessons.length); }
+  canOpen(id) { return !this.isGuest || this.guestLessons.includes(id) || this.lessonsLeft > 0; }
   get earned() { return Object.values(this.coinLog.homework).reduce((a, b) => a + b, 0) + this.coinLog.challenge; }
   get homeworkToday() { return Object.values(this.hw).some((h) => h.attempts > 0); }
   get aiLeft() { return Math.max(0, GUEST_AI_LIMIT - this.aiUsed); }
@@ -156,10 +161,12 @@ class LearnStore {
     return true;
   }
 
-  // Ro'yxatdan o'tmagan — barcha darslar yopiq; o'tgan — hammasi ochiq.
-  openLesson(step) {
-    if (this.isGuest) return this.askLogin("locked");
+  // Mehmon — 3 ta bepul dars, keyin ro'yxatdan o'tish; ro'yxatdan o'tgan — hammasi ochiq.
+  openLesson(step, bookId = this.bookId) {
+    if (!this.canOpen(step.id)) return this.askLogin("lessons");
+    if (this.isGuest && !this.guestLessons.includes(step.id)) this.guestLessons.push(step.id);
     this.lessonId = step.id;
+    this.lessonBook = bookId;
     this.lessonView = null;
     return true;
   }
@@ -203,9 +210,9 @@ class LearnStore {
   openStreak(v = true) { this.streakSheet = v; }
 
   // Obuna (mockup): to'lovdan keyin faollashadi.
-  activatePlan(plan) { this.sub = { status: "active", daysLeft: plan.months * 30, plan }; }
+  activatePlan(plan, by = "self") { this.sub = { status: "active", daysLeft: plan.months * 30, plan, by }; }
 
-  closeLesson() { this.lessonId = null; this.lessonView = null; }
+  closeLesson() { this.lessonId = null; this.lessonView = null; this.lessonBook = null; }
   setLessonView(v) { this.lessonView = v; }
   part(id, key) { return !!this.parts[id]?.[key]; }
 
@@ -215,7 +222,7 @@ class LearnStore {
   closeBook() { this.bookId = null; }
 
   startSession(s) {
-    if (this.isGuest) return this.askLogin(s.kind === "challenge" ? "challenge" : "locked");
+    if (this.isGuest && (s.kind === "challenge" || !this.guestLessons.includes(s.id))) return this.askLogin(s.kind === "challenge" ? "challenge" : "lessons");
     this.session = { ...s, key: uid("s") };
     return true;
   }
@@ -297,9 +304,31 @@ class LearnStore {
     if (this.streak === 0) this.streak = 1;
   }
 
+  // Ota-ona rejimi uchun: bola ilovasidan kelgan holat (boshqa oyna yoki server).
+  static SNAP = ["name", "grade", "letter", "school", "xp", "coins", "streak", "done", "hw", "tests", "coinsToday", "coinLog", "challengeDone", "quota", "sub", "phone"];
+
+  snapshot() {
+    return JSON.parse(JSON.stringify(Object.fromEntries(LearnStore.SNAP.map((k) => [k, this[k]]))));
+  }
+
+  applySnapshot(s) {
+    LearnStore.SNAP.forEach((k) => { if (s[k] !== undefined) this[k] = s[k]; });
+  }
+
+  // Ota-ona ilovasi to'g'ridan-to'g'ri ochilganda — bog'langan bola (demo).
+  bootAsParent() {
+    Object.assign(this, { stage: "app", mode: "user", name: this.name || "Kamronbek", notifAsked: true });
+    if (this.sub.status === "none") this.sub = { status: "trial", daysLeft: 7, plan: null };
+  }
+
+  // Rol almashganda navigatsiyani tozalash.
+  resetNav() {
+    Object.assign(this, { stack: [], bookId: null, lessonId: null, lessonView: null, aiOpen: false, session: null, login: null, auth: false, schoolSheet: false, streakSheet: false });
+  }
+
   reset() {
     Object.assign(this, {
-      stage: "splash", mode: "guest", phone: "", name: "", grade: 5, tab: "home", aiOpen: false, bookId: null, stack: [], viewGrade: null, chatId: null, aiDrawer: false, liveVoice: false, readNotifs: [], purchases: [], lessonId: null, lessonView: null, parts: {}, xp: 0, coins: 0, streak: 0, done: [], aiUsed: 0, chat: [],
+      stage: "splash", mode: "guest", phone: "", name: "", grade: 5, tab: "home", aiOpen: false, bookId: null, stack: [], viewGrade: null, chatId: null, aiDrawer: false, liveVoice: false, readNotifs: [], purchases: [], lessonId: null, lessonView: null, lessonBook: null, guestLessons: [], parts: {}, xp: 0, coins: 0, streak: 0, done: [], aiUsed: 0, chat: [],
       session: null, login: null, auth: false, schoolSheet: false, school: null, micAsked: false, micOn: false,
       quota: { math: 150, eng: 150, rus: 150, nat: 150 }, hw: {}, tests: {}, coinLog: { homework: {}, challenge: 0, spent: 0 }, coinsToday: 0,
       challengeDone: 0, streakSheet: false, sub: { status: "none", daysLeft: 0, plan: null },

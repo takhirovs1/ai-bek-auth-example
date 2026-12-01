@@ -9,6 +9,7 @@ import { Badge, Bar, Ring } from "components/Progress";
 import Screen from "components/Screen";
 import Sheet from "components/Sheet";
 import appStore from "store/app.store";
+import family from "store/family.store";
 import learn, { DAILY_COIN_LIMIT } from "store/learn.store";
 import { lessonStats, overallScore, scoreLabel, subjectScore } from "../data/analytics";
 import { BOOKS, bookById, stepsOf } from "../data/course";
@@ -372,24 +373,25 @@ export const PaymentScreen = observer(({ params }) => {
 
   const pay = (p) => { setProvider(p); setPhase("creating"); };
   const done = () => {
-    learn.activatePlan({ months: params.months });
+    if (params.family) family.buyPro(params.family, params.months);
+    else learn.activatePlan({ months: params.months });
     setPhase(null);
     learn.pop();
     learn.pop();
-    appStore.showToast("Obuna faollashtirildi 🎉");
+    appStore.showToast(params.family ? `Pro faollashtirildi: ${params.names} 🎉` : "Obuna faollashtirildi 🎉");
   };
 
   return (
     <Screen title="To'lov" large={false} back={back}>
       <Hero>
-        <Text fontSize="15px" opacity={0.9}>Tarif: {learn.grade}-sinf · {params.months} oy</Text>
+        <Text fontSize="15px" opacity={0.9}>Tarif: {params.family ? `${params.family.length} bola` : `${learn.grade}-sinf`} · {params.months} oy</Text>
         <HStack mt="1" align="baseline" gap="2" flexWrap="wrap">
           <Text fontSize="28px" fontWeight="800">{fmt(params.total)} so'm</Text>
-          {params.off > 0 && <Text fontSize="15px" opacity={0.7} textDecoration="line-through">{fmt(BASE * params.months)}</Text>}
+          {params.off > 0 && <Text fontSize="15px" opacity={0.7} textDecoration="line-through">{fmt((params.base || BASE) * params.months)}</Text>}
         </HStack>
         {params.off > 0 && <Text fontSize="15px" fontWeight="600">−{params.off}% chegirma</Text>}
         <Box h="1px" bg="whiteAlpha.400" my="3" />
-        {[["O'quvchi", learn.name || "O'quvchi"], ["Amal qilish muddati", `${params.months} oy`], ["Oylik", `${fmt(params.perMonth)} so'm`]].map(([k, v]) => (
+        {[[params.family ? "Farzandlar" : "O'quvchi", params.names || learn.name || "O'quvchi"], ["Amal qilish muddati", `${params.months} oy`], ["Oylik", `${fmt(params.perMonth)} so'm`]].map(([k, v]) => (
           <HStack key={k} justify="space-between" fontSize="15px" py="1"><Text opacity={0.9}>{k}</Text><Text fontWeight="600">{v}</Text></HStack>
         ))}
         <Text mt="1" fontSize="14px" opacity={0.85}>To'lovdan so'ng darhol amal qila boshlaydi</Text>
@@ -425,7 +427,7 @@ export const PaymentScreen = observer(({ params }) => {
               <Img src="homework_success.webp" size={130} />
               <Text fontSize="24px" fontWeight="700">Tabriklaymiz!</Text>
               <Text fontSize="16px" color="ab.text2">Obuna muvaffaqiyatli rasmiylashtirildi 🎉</Text>
-              <Button mt="3" onClick={done}>Darslarga qaytish</Button>
+              <Button mt="3" onClick={done}>{params.family ? "Tayyor" : "Darslarga qaytish"}</Button>
             </>
           ) : phase === "pending" ? (
             <>

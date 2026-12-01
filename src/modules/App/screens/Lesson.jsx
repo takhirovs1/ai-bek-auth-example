@@ -235,7 +235,7 @@ const HomeworkView = observer(({ step, content, bookId }) => {
 
 // Dars qadami: 3 qism — kitobdan ko'rish, test, uy vazifasi. Keyingi tavsiya qilingan qism — pastdagi tugmada.
 const Lesson = observer(() => {
-  const book = bookById(learn.bookId);
+  const book = bookById(learn.lessonBook || learn.bookId);
   const step = stepsOf(book).find((s) => s.id === learn.lessonId);
   if (!step) return null;
   const content = contentFor(book, step);
